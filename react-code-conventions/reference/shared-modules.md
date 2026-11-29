@@ -17,6 +17,8 @@
 |------|-------|------|------|
 | `useLoading` | shared | `src/shared/hooks/useLoading.ts` | [use-loading](./shared-modules/use-loading.md) |
 | `useQueryParser` | shared | `src/shared/hooks/useQueryParser.ts` | [use-query-parser](./shared-modules/use-query-parser.md) |
+| `parseQuery` (Next 서버) | shared | `src/shared/utils/parseQuery.ts` | [use-query-parser](./shared-modules/use-query-parser.md) |
+| `createParamsContext` | shared | `src/shared/contexts/createParamsContext.tsx` | [create-params-context](./shared-modules/create-params-context.md) |
 | `createStorage` | core | `src/core/storage.ts` | [create-storage](./shared-modules/create-storage.md) |
 | `envConfig` | core | `src/core/env-config.ts` | [env-config](./shared-modules/env-config.md) |
 

@@ -63,6 +63,7 @@ RSC/RCC 분리, 데이터 페칭 등 Next.js 특화 컨벤션을 제공합니다
 | 작업 | 참조 문서 |
 |------|---------|
 | RSC/RCC 선택 | rsc-and-rcc-data-fetching |
+| URL 파라미터 처리 | use-feature-params |
 | 패키지 확인 | packages |
 | 공용 모듈 | shared-modules |
 

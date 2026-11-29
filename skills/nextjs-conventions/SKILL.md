@@ -40,6 +40,7 @@ description: Next.js 프로젝트 코드 작성 시 사용. RSC/RCC 분리, 데�
 | 작업 | 참조 파일 |
 |------|-----------|
 | RSC/RCC 선택 기준, 데이터 페칭 | `next-js-code-conventions/reference/rsc-and-rcc-data-fetching.md` |
+| URL 파라미터 처리 (model + Context) | `react-code-conventions/reference/use-feature-params.md` |
 | 사용 패키지 확인 | `next-js-code-conventions/reference/packages.md` |
 | 공용 모듈 확인 | `react-code-conventions/reference/shared-modules.md` |
 
