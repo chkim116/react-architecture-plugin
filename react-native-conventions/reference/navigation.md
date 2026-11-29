@@ -7,20 +7,25 @@
 - `app/` 디렉토리의 **파일이 곧 경로**다. `app/profile.tsx` → `/profile`, `app/post/[id].tsx` → `/post/:id`.
 - 레이아웃(탭·스택 묶음)은 그 폴더의 `_layout.tsx`에 둔다. 공통 헤더·탭바는 레이아웃에서 구성한다.
 - 화면 이동은 `useRouter()`의 `push`/`replace`/`back`, 또는 선언형 `<Link href>`를 쓴다.
-- 경로 파라미터는 `useLocalSearchParams`를 **화면에서 직접 호출하지 않는다.** [use-feature-params.md](../../react-code-conventions/reference/use-feature-params.md)의 파라미터 훅(`use{Feature}Params`)으로 래핑하고, 기반 훅만 `useLocalSearchParams`로 바꾼다. 타입 변환·기본값은 Refiner에서 끝낸다 — 제네릭은 타입만 우길 뿐 실제 검증이 아니다.
+- 경로 파라미터는 `useLocalSearchParams`를 **화면에서 직접 호출하지 않는다.** [use-feature-params.md](../../react-code-conventions/reference/use-feature-params.md)의 방식대로 `index.tsx`를 `{Feature}ParamsProvider`로 감싸고 `use{Feature}Params()`로 읽는다. 타입 변환·기본값은 `models/params.model.ts`에서 끝낸다 — 제네릭은 타입만 우길 뿐 실제 검증이 아니다.
 - 경로 문자열(`/post/123`)을 화면 곳곳에 흩뿌리지 않는다 — 경로를 만드는 함수/상수로 모은다 ([constants.md](../../react-code-conventions/reference/constants.md)).
 
 ## 구현 패턴 / 사용 예시
 
 ```tsx
 // app/post/[id].tsx — 경로: /post/:id
+import { PostPage } from '@/features/Post';
+
+export default PostPage;
+
+// features/Post/containers/PostContainer.tsx
 import { useRouter, Link } from 'expo-router';
 import { View, Text, Pressable } from 'react-native';
-import { usePostParams } from '@/features/Post/Index/hooks/usePostParams';
+import { usePostParams } from '@/features/Post/contexts/PostParamsContext';
 import { ROUTES } from '@/routes';
 
-function PostScreen() {
-  const { id } = usePostParams(); // useLocalSearchParams 직접 호출 대신 파라미터 훅 (id는 이미 number)
+export function PostContainer() {
+  const { id } = usePostParams(); // useLocalSearchParams 직접 호출 금지 (id는 이미 number)
   const router = useRouter();
 
   const handleBackPress = () => {
@@ -41,23 +46,19 @@ function PostScreen() {
 }
 ```
 
-경로 파라미터는 use-feature-params 패턴으로 래핑한다 — 기반 훅만 `useLocalSearchParams`로 바뀐다.
+진입점을 Provider로 감싼다. model과 Context는 다른 환경과 같고, `useQueryParser`만 React Native용 구현을 쓴다. ([use-query-parser.md](../../react-code-conventions/reference/shared-modules/use-query-parser.md))
 
 ```tsx
-// features/Post/Index/hooks/usePostParams.ts
-import { useLocalSearchParams } from 'expo-router';
+// features/Post/index.tsx
+import { PostContainer } from '@/features/Post/containers/PostContainer';
+import { PostParamsProvider } from '@/features/Post/contexts/PostParamsContext';
 
-interface PostParams {
-  /** 게시글 ID — 동적 경로 [id] */
-  id: number;
-}
-
-function refinePostQueryParams(query: Record<string, string>): PostParams {
-  return { id: Number(query.id) || 0 }; // 타입 변환·기본값은 Refiner에서 완료
-}
-
-export function usePostParams() {
-  return refinePostQueryParams(useLocalSearchParams<{ id: string }>());
+export function PostPage() {
+  return (
+    <PostParamsProvider>
+      <PostContainer />
+    </PostParamsProvider>
+  );
 }
 ```
 

@@ -19,7 +19,7 @@
 // ✅ 올바른 순서
 function SpinContainer() {
   // 1. params
-  const { id } = useParams();
+  const { id } = useRunDetailParams();
 
   // 2. fetching
   const { data: user } = useQuery({ ... });

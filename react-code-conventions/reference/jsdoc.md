@@ -35,7 +35,7 @@ interface RunModel {
 기본값이 있는 필드는 설명과 `@default`를 **하나의 블록**에 작성한다.
 
 ```ts
-interface RunListParams {
+export interface RunListParamsModel {
   /**
    * 정렬 기준
    *
@@ -54,7 +54,7 @@ sortBy: 'date' | 'distance';
 
 - `interface` 모든 필드
 - `type` alias의 객체 필드
-- 훅 반환 타입, 모델, API 타입, 파라미터 훅 등
+- 훅 반환 타입, 모델, API 타입 등
 
 **제외:** 컴포넌트 props interface (`*Props`) — 필드명으로 충분히 의도 파악 가능하다.
 

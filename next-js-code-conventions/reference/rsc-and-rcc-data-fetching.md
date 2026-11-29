@@ -43,6 +43,9 @@ export function FeatureChildContainer() {
 }
 ```
 
+### URL 파라미터
+- RCC는 `use{Feature}Params()`, RSC는 `parseQuery`로 읽는다. 변환 함수는 같은 `params.model.ts`를 쓴다. ([use-feature-params.md](../../react-code-conventions/reference/use-feature-params.md))
+
 ## 2. Data Fetching
 
 ### 데이터 소스별 위치

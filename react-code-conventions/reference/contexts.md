@@ -15,6 +15,8 @@ Context는 **남용하지 않습니다.** 아래 조건을 모두 만족할 때�
 | 특정 Feature 범위 내 공유 | Feature 내부에서만 사용 |
 | 로깅, 설정 등 횡단 관심사 | 여러 컴포넌트가 동일한 값 참조 |
 
+> **예외**: 파라미터 Context는 전달 단계 수와 상관없이 사용하고, 직접 만들지 않고 `createParamsContext`로 만든다. Hook 이름은 `use{Feature}{SubFeature}Params`다. ([use-feature-params.md](./use-feature-params.md))
+
 **잘못된 사용**
 
 ```tsx
@@ -52,18 +54,18 @@ const FeatureStateContext = createContext<{ count: number }>({ count: 0 });
 import { createContext, useContext } from 'react';
 
 // 1. Context 생성
-export const HomeContext = createContext<Record<string, string> | null>(null);
+export const HomeContext = createContext<string | null>(null);
 
 // 2. Provider 컴포넌트
 export function HomeProvider({
-  params,
+  referrer,
   children,
 }: {
-  params: Record<string, string>;
+  referrer: string;
   children: React.ReactNode;
 }) {
   return (
-    <HomeContext.Provider value={params}>
+    <HomeContext.Provider value={referrer}>
       {children}
     </HomeContext.Provider>
   );
@@ -71,10 +73,10 @@ export function HomeProvider({
 
 // 3. Hook (필수 에러 핸들링 포함)
 export function useHomeContext() {
-  const params = useContext(HomeContext);
-  if (!params) {
+  const referrer = useContext(HomeContext);
+  if (referrer === null) {
     throw new Error('HomeContext not found');
   }
-  return params;
+  return referrer;
 }
 ```

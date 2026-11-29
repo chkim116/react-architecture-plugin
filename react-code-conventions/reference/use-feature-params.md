@@ -1,179 +1,177 @@
 # Params (URL Parameters)
 
-URL 쿼리/동적 파라미터를 타입화된 객체로 변환하는 훅 패턴. `useQueryParser`를 기반으로 Page(Feature)/SubFeature별 파라미터를 정제한다.
+URL의 동적 경로와 쿼리를 model에서 한 번 정의하고, Provider에서 한 번 읽어 하위에서 훅으로 참조하는 패턴을 정한다.
 
 ## 원칙
 
-- `useParams` / `useSearchParams`는 **직접 호출 금지**. 반드시 `hooks/`에 파라미터 훅으로 래핑해서 사용한다.
-- Page(Feature) 당 **하나**의 파라미터 훅만 정의한다. 파라미터 훅이 유일한 진입점이다.
-- 파편화되어 있으면 어떤 파라미터가 들어오고 어떻게 관리되는지 알기 어렵다.
-- 파라미터 훅 내부에서는 shared 모듈인 `useQueryParser`를 사용한다.
-- Page, Component 모두 `useParams` / `useSearchParams` 직접 호출 금지.
+- 파라미터의 **타입, 변환, 기본값은 `models/params.model.ts`에서만** 관리한다. (SSOT)
+- Page(Feature)/SubFeature마다 model **하나**, Context **하나**만 둔다.
+- 하위에서는 `use{Feature}Params()`로 **읽기만** 한다.
+- 라우터의 `useParams` / `useSearchParams` / `useLocalSearchParams`와 `useQueryParser`는 **직접 호출 금지**.
+- 변환 함수는 **항상 모든 필드가 채워진 model을 반환**한다. 값이 없거나 잘못되면 기본값을 넣고 throw하지 않는다.
+- 변환 함수는 **전달받은 `query`만 보고 계산**한다. 현재 시각, 쿠키, 스토리지를 쓰면 서버와 클라이언트의 값이 달라진다.
+
+| 책임 | 위치 |
+|------|------|
+| 타입, 변환, 기본값 | `models/params.model.ts` |
+| URL 읽기 | [useQueryParser](./shared-modules/use-query-parser.md) |
+| 공유 | `contexts/{Feature}ParamsContext.tsx` ([createParamsContext](./shared-modules/create-params-context.md)) |
+
+사용하는 쪽은 **Provider와 훅 두 개만** 알면 된다.
 
 ## 구현 패턴
 
-3단계 구조: **Interface → Refiner 함수 → Hook**
+아래 1~4는 모든 환경이 같다. `'use client'`는 Next에서만 쓴다.
 
-### 기본 (단순 변환)
+### 1. Model
 
-```tsx
-// src/features/RunDetail/Index/hooks/useRunDetailParams.ts
-import { useQueryParser } from '@/shared/hooks/useQueryParser';
-
-interface RunDetailParams {
+```ts
+// src/features/RunDetail/models/params.model.ts
+export interface RunDetailParamsModel {
   /**
    * 러닝 기록 ID
+   * - 동적 경로 `id`
+   *
+   * @default 0
    */
   id: number;
-}
-
-function refineRunDetailQueryParams(query: Record<string, string>): RunDetailParams {
-  return {
-    id: Number(query.id) || 0,
-  };
-}
-
-export function useRunDetailParams() {
-  return useQueryParser(refineRunDetailQueryParams);
-}
-```
-
-### Refiner에서 타입 변환·기본값 처리
-
-타입 변환과 기본값 처리는 Refiner에서 완료한다. Refiner 반환 타입은 `{Page}Params` / `{Feature}Params` interface와 동일하게 명시한다.
-
-```tsx
-interface RunListParams {
   /**
    * 정렬 기준
-   * - URL 쿼리 파라미터 `sortBy`
+   * - 쿼리 `sortBy`
    *
    * @default 'date'
    */
   sortBy: 'date' | 'distance';
-  /**
-   * 임베디드 웹뷰에서 렌더링 되는지 여부
-   * - URL 쿼리 파라미터 `isEmbedded=true`
-   */
-  isEmbedded: boolean;
 }
 
-function refineRunListQueryParams(query: Record<string, string>): RunListParams {
+export function toRunDetailParamsModel(query: Record<string, string>): RunDetailParamsModel {
   return {
-    sortBy: query?.sortBy === 'distance' ? 'distance' : 'date',
-    isEmbedded: query?.isEmbedded === 'true',
+    id: Number(query.id) || 0,
+    sortBy: query.sortBy === 'distance' ? 'distance' : 'date',
   };
-}
-
-export function useRunListParams() {
-  return useQueryParser(refineRunListQueryParams);
 }
 ```
 
-Context 등 URL 외 소스가 필요할 때만 훅 내부에서 후처리한다.
+### 2. Context
+
+```tsx
+// src/features/RunDetail/contexts/RunDetailParamsContext.tsx
+'use client';
+
+import { toRunDetailParamsModel } from '@/features/RunDetail/models/params.model';
+import { createParamsContext } from '@/shared/contexts/createParamsContext';
+
+export const [RunDetailParamsProvider, useRunDetailParams] = createParamsContext(toRunDetailParamsModel);
+```
+
+### 3. 진입점
+
+```tsx
+// src/features/RunDetail/index.tsx
+import { RunDetailContainer } from '@/features/RunDetail/containers/RunDetailContainer';
+import { RunDetailParamsProvider } from '@/features/RunDetail/contexts/RunDetailParamsContext';
+
+export function RunDetailPage() {
+  return (
+    <RunDetailParamsProvider>
+      <RunDetailContainer />
+    </RunDetailParamsProvider>
+  );
+}
+```
+
+### 4. 사용
+
+```tsx
+// src/features/RunDetail/containers/RunDetailContainer.tsx
+'use client';
+
+import { RunDetail } from '@/features/RunDetail/components/RunDetail';
+import { useRunDetailParams } from '@/features/RunDetail/contexts/RunDetailParamsContext';
+
+export function RunDetailContainer() {
+  const { id, sortBy } = useRunDetailParams();
+
+  return <RunDetail id={id} sortBy={sortBy} />;
+}
+```
+
+### Next 서버에서 값이 필요할 때
+
+RSC는 훅을 쓸 수 없다. prefetch나 `generateMetadata`처럼 서버에서 값이 필요하면 **같은 model 함수**를 `parseQuery`에 넘긴다.
+
+```tsx
+const { id } = await parseQuery(toRunDetailParamsModel, props);
+```
+
+- `parseQuery`는 쿼리를 읽으므로 그 페이지는 요청마다 렌더링된다.
+- 정적 페이지에서는 `parseQuery` 대신 `toRunDetailParamsModel(await props.params)`로 동적 경로만 읽는다.
+- 서버에서 읽은 값을 클라이언트에 props나 Context로 다시 내리지 않는다. 클라이언트는 훅으로 읽는다.
+
+### Next 정적 페이지
+
+정적 페이지에서는 Provider를 `<Suspense>`로 감싸고, **파라미터를 쓰는 부분에만** 둔다.
+
+```tsx
+<>
+  <PostBody postId={id} />
+  <Suspense fallback={<CommentListSkeleton />}>
+    <PostDetailParamsProvider>
+      <CommentListContainer />
+    </PostDetailParamsProvider>
+  </Suspense>
+</>
+```
+
+- `<Suspense>`가 없으면 빌드가 실패한다.
+- Provider로 감싼 부분은 **HTML에 포함되지 않고** 브라우저에서 그려진다. 글 본문처럼 검색에 노출할 내용은 밖에 두고 props로 값을 받는다.
+
+## 기본값 처리
+
+| 타입 | 기본값 | 예시 |
+|------|--------|------|
+| `boolean` | `false` | `query.flag === 'true'` |
+| `string` | `''` | `query.code ?? ''` |
+| `number` | `0` 또는 적절한 값 | `Number(query.page) \|\| 1` |
+| 정해진 값 중 하나 | 기본 선택지 | `query.sortBy === 'distance' ? 'distance' : 'date'` |
+
+없는 데이터를 404로 보여줄지는 파라미터가 아니라 화면이 정한다.
 
 ## 네이밍 규칙
 
-> Page prefix(`useRunDetailParams`)와 Feature prefix(`useRunListParams`)는 동일 개념이다. Feature/SubFeature 폴더 구조에서는 Feature 네이밍을 사용한다.
+| 레벨 | 타입 | 변환 함수 | Provider / 훅 |
+|------|------|-----------|---------------|
+| Page / Feature | `{Feature}ParamsModel` | `to{Feature}ParamsModel` | `{Feature}ParamsProvider` / `use{Feature}Params` |
+| SubFeature | `{Feature}{SubFeature}ParamsModel` | `to{Feature}{SubFeature}ParamsModel` | `{Feature}{SubFeature}ParamsProvider` / `use{Feature}{SubFeature}Params` |
+| Common | `{Feature}CommonParamsModel` | `to{Feature}CommonParamsModel` | `{Feature}CommonParamsProvider` / `use{Feature}CommonParams` |
+| 중첩 SubFeature | `{전체경로}ParamsModel` | `to{전체경로}ParamsModel` | `{전체경로}ParamsProvider` / `use{전체경로}Params` |
 
-### Page / Feature 레벨 (단일 SubFeature / Index)
-
-| 요소 | 패턴 | 예시 |
-|------|------|------|
-| 훅 이름 | `use{Page}Params` / `use{Feature}Params` | `useRunDetailParams`, `useRunListParams` |
-| 인터페이스 | `{Page}Params` / `{Feature}Params` | `RunDetailParams`, `RunListParams` |
-| 정제 함수 | `refine{Page}QueryParams` / `refine{Feature}QueryParams` | `refineRunDetailQueryParams`, `refineRunListQueryParams` |
-| 파일명 | `use{Page}Params.ts` / `use{Feature}Params.ts` | `useRunDetailParams.ts`, `useRunListParams.ts` |
-
-### SubFeature 레벨
-
-| 요소 | 패턴 | 예시 |
-|------|------|------|
-| 훅 이름 | `use{Feature}{SubFeature}Params` | `useRunDetailShareParams` |
-| 인터페이스 | `{Feature}{SubFeature}Params` | `RunDetailShareParams` |
-| 정제 함수 | `refine{Feature}{SubFeature}QueryParams` | `refineRunDetailShareQueryParams` |
-
-### Common (SubFeature 간 공용)
-
-| 요소 | 패턴 | 예시 |
-|------|------|------|
-| 훅 이름 | `use{Feature}CommonParams` | `useRunCommonParams` |
-| 인터페이스 | `{Feature}CommonParams` | `RunCommonParams` |
-| 정제 함수 | `refine{Feature}CommonQueryParams` | `refineRunCommonQueryParams` |
-
-### 중첩 SubFeature
-
-3단계 이상 중첩도 동일 패턴 적용. 전체 경로를 연결한다.
-
-| 요소 | 패턴 | 예시 |
-|------|------|------|
-| 훅 이름 | `use{전체경로}Params` | `useRunDetailSharePreviewParams` |
-| 인터페이스 | `{전체경로}Params` | `RunDetailSharePreviewParams` |
-| 정제 함수 | `refine{전체경로}QueryParams` | `refineRunDetailSharePreviewQueryParams` |
-
-> SubFeature가 "Index"인 경우 생략, Common은 "Common"을 SubFeature 자리에 사용 ([folder-conventions.md](./folder-conventions.md) 규칙 준수)
+- 예: `RunDetailShareParamsModel`, `toRunDetailShareParamsModel`, `useRunDetailShareParams`
+- SubFeature가 "Index"인 경우 생략한다. ([folder-conventions.md](./folder-conventions.md))
 
 ## 파일 위치
 
 | 레벨 | 경로 |
 |------|------|
-| Feature (Index) | `src/features/{Feature}/Index/hooks/use{Feature}Params.ts` |
-| SubFeature | `src/features/{Feature}/{SubFeature}/Index/hooks/use{Feature}{SubFeature}Params.ts` |
-| Common | `src/features/{Feature}/common/hooks/use{Feature}CommonParams.ts` |
+| Feature / SubFeature | 각 폴더의 `models/params.model.ts`, `contexts/{Feature}{SubFeature}ParamsContext.tsx` |
+| Common | `src/features/{Feature}/common/` 아래 같은 구조 |
 
-Page prefix 구조(`pages/` + `hooks/`)를 사용하는 앱은 [folder-conventions.md](./folder-conventions.md)의 `hooks/use{Page}Params.ts` 규칙을 따른다.
-
-## JSDoc
-
-파라미터 훅 반환 interface의 **각 필드에 JSDoc 필수**. 파라미터 용도와 출처(URL 쿼리 키, 동적 경로 등)를 명시한다.
-
-```tsx
-interface RunListParams {
-  /**
-   * 정렬 기준
-   *
-   * @default 'date'
-   */
-  sortBy: 'date' | 'distance';
-}
-```
-
-- 속성 설명과 `@default`는 **하나의 블록**으로 작성한다.
-- 분리된 JSDoc 블록 금지
-
-전체 JSDoc 규칙은 [jsdoc.md](./jsdoc.md)를 참조한다.
-
-## 기본값 처리
-
-모든 파라미터에 **기본값 필수** (undefined 방지). Refiner 또는 훅 내부에서 처리한다.
-
-| 타입 | 기본값 | 예시 |
-|------|--------|------|
-| `boolean` | `false` | `query?.flag === 'true'` |
-| `string` | `''` | `query?.code ?? ''` |
-| `number` | `0` 또는 적절한 값 | `Number(query?.index) \|\| 0` |
-
-## 기반 훅: useQueryParser
-
-쿼리 파라미터를 추출하는 공용 훅은 `useQueryParser`를 사용한다. 상세 구현은 [shared-modules/use-query-parser.md](./shared-modules/use-query-parser.md)를 참조한다.
-
-```typescript
-import { useQueryParser } from '@/shared/hooks/useQueryParser';
-
-const params = useQueryParser(refineRunListQueryParams);
-```
-
-## 사용 예시
-
-```tsx
-// Container에서 사용
-function RunListContainer() {
-  const { sortBy, isEmbedded } = useRunListParams();
-  return <RunList sortBy={sortBy} isEmbedded={isEmbedded} />;
-}
-```
+여러 SubFeature가 함께 쓰는 파라미터는 Common에만 정의하고, SubFeature에서 다시 정의하지 않는다. Common의 Provider는 그것을 쓰는 SubFeature의 `index.tsx`에 둔다.
 
 ## 주의사항
 
-- Page(Feature)/SubFeature **내에서만 사용** (외부 노출 금지)
-- 타입 변환 및 기본값 처리는 **Refiner에서 완료** (훅은 URL 외 소스가 필요할 때만 후처리)
+- Provider와 훅은 Page(Feature)/SubFeature **안에서만 사용**한다.
+- `modules/`의 module은 자기를 담은 층의 파라미터 훅을 가져오지 않고 props로 받는다. ([feature-modules.md](./feature-modules.md))
+- `params.model.ts`에 `'use client'`를 넣지 않는다. 서버에서 변환 함수를 부를 수 없게 된다.
+- 동적 경로와 쿼리의 이름이 같으면 쿼리 값을 쓴다. 이름이 겹치지 않게 정한다.
+- 같은 쿼리가 여러 번 오면 마지막 값을 쓴다. 여러 값이 필요하면 `?tags=a,b`처럼 하나로 합쳐 model에서 나눈다.
+- `[...slug]` 같은 catch-all 경로에는 쓰지 않는다.
+- Next는 한글 같은 동적 경로를 인코딩된 채로 준다. 필요하면 model에서 디코딩한다.
+- model의 각 필드에 JSDoc으로 용도와 출처(쿼리 키, 동적 경로)를 적는다. 설명과 `@default`는 하나의 블록으로 쓴다. ([jsdoc.md](./jsdoc.md))
+
+## 참조
+
+- [create-params-context.md](./shared-modules/create-params-context.md)
+- [use-query-parser.md](./shared-modules/use-query-parser.md)
+- [data-modeling.md](./data-modeling.md)
+- [contexts.md](./contexts.md)
