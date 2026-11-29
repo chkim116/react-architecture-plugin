@@ -1,176 +1,120 @@
- # Queries
- 
- `queries/` 폴더에는 데이터 페칭을 위한 React Query Hooks를 정의합니다.
- 
- > 서버 응답을 UI 모델로 변환하는 규칙은 [data-modeling.md](./data-modeling.md)를 참조하세요.
- **역할**
- - 서버 상태 관리, SSR Prefetch 지원
- 
- **네이밍 규칙**
- 
- | 구분 | 패턴 | 예시 |
- |------|------|------|
- | 파일명 | `use{Feature}{SubFeature}{도메인}SuspenseQuery.ts` | `useHomeDetailSuspenseQuery.ts` |
- | queryOptions | `{feature}{subFeature}{도메인}QueryOptions` | `homeDetailQueryOptions` |
- | Query Hook (useSuspenseQuery) | `use{Feature}{SubFeature}{도메인}SuspenseQuery` | `useHomeDetailSuspenseQuery` |
- | Query Hook (useQuery) | `use{Feature}{SubFeature}{도메인}Query` | `useHomeDetailQuery` |
- 
- > ⚠️ `useSuspenseQuery`를 사용하면 `-SuspenseQuery` suffix, `useQuery`를 사용하면 `-Query` suffix를 사용합니다.
- > queryOptions 변수명에는 SuspenseQuery를 붙이지 않습니다.
- > SubFeature가 없거나 "Index"인 경우, 네이밍에서 생략합니다.
- **작성 규칙**
- - `@tanstack/react-query`에서 import
- - GET 요청만 정의 (POST/PUT/DELETE는 Container에서 직접 호출)
-   - **예외**: POST 메서드라도 **데이터 조회(읽기) 목적**이면 queryOptions에서 사용 가능
-   - 예: `postUserNoByToken` (토큰으로 유저 번호 조회), `postTransactionsBetween` (거래 내역 조회)
- - `queryOptions` export 필수 (QueriesHydration용)
- - `select` 함수가 필요하면 `models/`에 정의
- - SubFeature가 없거나 "Index"인 경우, 네이밍에서 생략
- 
- ### useMutation을 사용하지 않는 이유
- 
- **핵심**: Mutation 후 플로우는 Container의 비즈니스 로직이다.
- 
- | 관점 | 설명 |
- |------|------|
- | **React Query의 가치** | GET에서 캐싱, 리페칭, stale 관리. Mutation에는 이 가치가 없음 |
- | **플로우 가시성** | 성공 → navigate, 실패 → overlay 등 후속 동작이 Container에 명시적으로 보임 |
- | **단순성** | async/await + try-catch로 충분. 추가 추상화 레이어 불필요 |
- 
- ```tsx
- // ✅ Container에서 직접 호출
- function SomeContainer() {
-   const handleSubmit = async () => {
-     try {
-       await homeApi.postSomething();
-       navigate.somewhere();
-     } catch (error) {
-       showErrorOverlay(error);
-     }
-   };
- 
-   return <Button onClick={handleSubmit} />;
- }
- ```
- 
- **요약**: GET은 React Query로 캐싱 이점을 누리고, POST/PUT/DELETE는 Container에서 직접 제어한다.
- 
- ### queryOptions를 Hook으로 감싸는 이유
- 
- **핵심**: 관심사 분리. Container는 **값**만 필요하고, 나머지는 queries가 처리한다.
- 
- | 역할 | Container | Query Hook |
- |------|-----------|------------|
- | **관심사** | 비즈니스 로직, UI 렌더링 | 캐싱, 리페칭, stale 관리, 에러 재시도 |
- | **알아야 할 것** | 반환된 데이터 | queryKey, queryFn, select, enabled 등 |
- | **경계** | `const { data } = useXxxQuery()` | React Query 설정 전체 |
- 
- ```tsx
- // ❌ Container가 React Query 설정을 알아야 함
- function SomeContainer() {
-   const { data } = useSuspenseQuery({
-     queryKey: ['homeDetail'],
-     queryFn: () => homeApi.fetchHomeDetail(),
-     select: toHomeDetailModel,
-   });
- }
- 
- // ✅ Container는 값만 받음. 나머지는 Query Hook이 캡슐화
- function SomeContainer() {
-   const { data } = useHomeDetailSuspenseQuery();
- }
- ```
- 
- **queryOptions 작성 규칙**
- - 항상 `queryKey`와 `queryFn` 정의
- - `queryKey`는 배열 형식
- - `queryKey` 첫번째 원소 = 함수명, 이후 = 파라미터
- 
- **금지 의존성**
- - Container, Components
- 
- ```tsx
- import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
- import { homeApi } from 'external/apis/home.api';
- 
- // 기본 queryOptions
- export const homeDetailQueryOptions = queryOptions({
-   queryKey: ['homeDetailQueryOptions'],
-   queryFn: () => homeApi.fetchHomeStatus(),
- });
- 
- // 파라미터가 있는 경우
- export const homeDetailQueryOptions = (id: string) => queryOptions({
-   queryKey: ['homeDetailQueryOptions', id],
-   queryFn: () => homeApi.fetchProfile(id),
- });
- 
- // Hook (useSuspenseQuery 사용 → SuspenseQuery suffix)
- export function useHomeDetailSuspenseQuery() {
-   return useSuspenseQuery(homeDetailQueryOptions);
- }
- ```
- 
- ### 변환 함수(`select`)와의 연결
- 
- 서버 응답을 UI 모델로 변환하는 `to{Model}` 함수는 `models/`에 정의하고, `queryOptions`의 `select`에서 사용합니다. 변환 함수 작성 규칙과 nullable 처리 원칙은 [data-modeling.md](./data-modeling.md)를 참조하세요.
- 
- ```tsx
- // queries/useHomeDetailStatusSuspenseQuery.ts
- import { toHomeDetailStatusModel } from '../models/status.model';
- 
- export const homeDetailStatusQueryOptions = queryOptions({
-   queryKey: ['homeDetailStatus'],
-   queryFn: () => homeApi.fetchHomeStatus(),
-   select: toHomeDetailStatusModel, // 서버 응답 → UI 모델 변환
- });
- 
- export function useHomeDetailStatusSuspenseQuery() {
-   return useSuspenseQuery(HomeDetailStatusQueryOptions);
- }
- ```
+# Queries
 
-### `select`로 1차 변환 — 1:N이라고 select를 버리지 않는다
+`queries/` 폴더에 GET 요청의 `queryOptions`를 정의하는 규칙을 정한다.
 
-응답→모델 **1차 변환은 항상 `select`**. 1:N이라도 주 모델은 select, **시간·모델 간 의존 2차 파생만** Container에 남긴다.
+> 서버 응답을 UI 모델로 변환하는 규칙은 [data-modeling.md](./data-modeling.md)를 참조한다.
+
+## 원칙
+
+- **GET은 항상 React Query로 한다.** external의 GET 함수는 `queries/`에서만 부른다.
+- `queries/{도메인}.queries.ts`에는 **`queryOptions`만** 둔다. 한 파일에 여러 개여도 된다.
+- **Query hook을 만들지 않는다.** 사용하는 곳에서 `useQuery`, `useSuspenseQuery`, `useSuspenseQueries`로 직접 조립한다. 서버 컴포넌트, 이벤트 핸들러, 컨테이너가 같은 `queryOptions`를 쓴다.
+- **`queryFn`은 modelling, `select`는 필요한 데이터만 뽑기.**
+- POST/PUT/PATCH/DELETE는 [error-handling.md](./error-handling.md)대로 Container나 Hook에서 직접 호출하고 `try-catch`를 쓴다.
+  - **예외**: POST라도 **데이터 조회(읽기) 목적**이면 `queryOptions`에 쓸 수 있다 (예: `postUserNoByToken`).
+- **금지 의존성**: `index.tsx`, Container, Component, Hook
+
+## 구현 패턴 / 사용 예시
 
 ```tsx
-const { data: coupon } = useCouponSuspenseQuery();          // select: toCouponModel (1차)
-const isExpiringSoon = getDaysUntil(coupon.expiresAt) <= 3; // new Date() 의존 → Container 2차 파생
+// queries/post.queries.ts
+import { queryOptions } from '@tanstack/react-query';
+import { postApi } from '@/external/apis/post.api';
+import { toPostCommentsModel, toPostDetailModel } from '@/features/Post/Detail/models/post.model';
+
+export const postDetailQueryOptions = (postId: string) =>
+  queryOptions({
+    queryKey: ['postDetail', postId],
+    queryFn: async () => toPostDetailModel(await postApi.fetchPost(postId)),
+  });
+
+export const postCommentsQueryOptions = (postId: string) =>
+  queryOptions({
+    queryKey: ['postComments', postId],
+    queryFn: async () => toPostCommentsModel(await postApi.fetchPostComments(postId)),
+  });
+
+// containers/PostDetailContainer.tsx
+const { data: post } = useSuspenseQuery(postDetailQueryOptions(postId));
+```
+
+### modelling은 `queryFn`에서
+
+변환 함수(`to{Model}`)는 `queryFn`에서만 부른다. 캐시에 model이 담기므로 어디서 읽어도 같은 model을 받는다.
+
+- 같은 `queryKey`로 다른 model을 만들지 않는다.
+- 서버에서 브라우저로 넘기는 query라면 model에 함수나 class 인스턴스를 담지 않는다.
+- 시간이나 다른 model에 의존하는 2차 파생값만 Container에 남긴다.
+
+```tsx
+const { data: coupon } = useSuspenseQuery(couponQueryOptions);
+const isExpiringSoon = getDaysUntil(coupon.expiresAt) <= 3; // new Date() 의존 → Container
+```
+
+### `select`는 필요한 데이터만
+
+사용하는 곳에서 model의 일부만 필요할 때 붙인다. 변환이나 계산을 하지 않는다.
+
+```tsx
+const { data: title } = useSuspenseQuery({
+  ...postDetailQueryOptions(postId),
+  select: (post) => post.title,
+});
 ```
 
 ### 다중 suspense 쿼리는 `useSuspenseQueries`로 병렬화
 
-suspense 쿼리를 **2개 이상** 쓰면 `useSuspenseQueries`로 병렬화한다 — 연달아 호출하면 **워터폴**(앞이 끝나야 뒤 시작). 뒤 쿼리가 앞 결과에 *진짜* 의존할 때만 직렬.
+suspense 쿼리를 **2개 이상** 쓰면 `useSuspenseQueries`로 병렬화한다. 연달아 호출하면 앞이 끝나야 뒤가 시작된다(워터폴). 뒤 쿼리가 앞 결과에 *진짜* 의존할 때만 직렬로 둔다.
 
 ```tsx
-// ❌ 워터폴: const {data:user}=useUserQ(); const {data:att}=useAttQ(user.id);
-// ✅ 병렬:
-const [{ data: user }, { data: att }] = useSuspenseQueries({
-  queries: [userQueryOptions(ID), attendanceQueryOptions(ID)],
+const [{ data: user }, { data: attendance }] = useSuspenseQueries({
+  queries: [userQueryOptions(userId), attendanceQueryOptions(userId)],
 });
 ```
 
-### 명령형 prefetch / 읽기 — `ensureQueryData`
+### 명령형 읽기 — `ensureQueryData`
 
-컴포넌트 렌더링이 아니라 **이벤트 핸들러·로더 등에서 GET 데이터를 미리 가져오거나 한 번 읽어야 할 때**는 같은 `queryOptions`를 `queryClient.ensureQueryData`에 넘긴다. 캐시에 있으면 그 값을, 없으면 fetch 후 캐시에 채워 반환한다.
-
-- 직접 `api`를 호출하지 않고 항상 `queryOptions`를 거친다. → queryKey·캐시·`select` 모델링을 그대로 재사용한다.
-- 반환값도 `select`로 변환된 UI 모델이므로, [data-modeling.md](./data-modeling.md) 원칙이 동일하게 적용된다.
+이벤트 핸들러나 로더에서 GET 데이터를 한 번 읽어야 하면 같은 `queryOptions`를 `queryClient.ensureQueryData`에 넘긴다.
 
 ```tsx
-import { useQueryClient } from '@tanstack/react-query';
-import { homeDetailQueryOptions } from '../queries/useHomeDetailSuspenseQuery';
+const post = await queryClient.ensureQueryData(postDetailQueryOptions(postId));
+```
 
-function SomeContainer() {
-  const queryClient = useQueryClient();
+- **`ensureQueryData`는 `select`를 적용하지 않는다.** 받은 model에서 직접 꺼내 쓴다.
+- 캐시에 있으면 오래된 값이라도 그대로 준다. 최신 값이 필요하면 `fetchQuery`를 쓴다.
+- GET(읽기)에만 쓴다.
 
-  const handlePrefetchClick = async () => {
-    // 캐시에 있으면 캐시값, 없으면 fetch 후 반환 (select 모델 적용됨)
-    const homeDetail = await queryClient.ensureQueryData(homeDetailQueryOptions);
-    // ...
+### useMutation을 사용하지 않는 이유
+
+Mutation 후의 플로우(성공 → 이동, 실패 → 안내)는 Container의 비즈니스 로직이다. `async/await`와 `try-catch`로 충분하고, 후속 동작이 Container에 그대로 보인다.
+
+```tsx
+function PostWriteContainer() {
+  const handleSubmitClick = async () => {
+    try {
+      await postApi.postPost(form);
+      navigate('/');
+    } catch (error) {
+      showErrorOverlay(error);
+    }
   };
+
+  return <PostWriteForm onSubmitClick={handleSubmitClick} />;
 }
 ```
 
-> `ensureQueryData`는 GET(읽기)에만 사용한다. POST/PUT/DELETE는 [error-handling.md](./error-handling.md)대로 Container에서 직접 호출한다.
+## 네이밍 규칙
+
+| 요소 | 패턴 | 예시 |
+| ---- | ---- | ---- |
+| 파일 | `{도메인}.queries.ts` | `post.queries.ts` |
+| queryOptions | `{feature}{subFeature}{도메인}QueryOptions` | `postDetailQueryOptions` |
+| queryKey | 배열. 첫 원소는 이름, 이후는 파라미터 | `['postDetail', postId]` |
+
+> SubFeature가 없거나 "Index"면 이름에서 생략한다.
+
+## 참조
+
+- [data-modeling.md](./data-modeling.md)
+- [error-handling.md](./error-handling.md)
+- [api-layer.md](./api-layer.md)

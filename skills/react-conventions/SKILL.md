@@ -10,12 +10,12 @@ description: React 프로젝트 코드 작성 시 사용. 컴포넌트, 훅, API
 모든 작업에 적용. 반드시 먼저 읽을 것:
 - `common-code-conventions/reference/code-style.md` — if문 중괄호, 변수명 축약 금지 등
 - `common-code-conventions/reference/abstraction.md` — 추상화 판단 원칙
-- `common-code-conventions/reference/utilities.md` — 유틸리티는 es-toolkit 우선
+- `common-code-conventions/reference/utilities.md` — 유틸리티는 es-toolkit 우선, `utils/` 파일은 값 하나만 export
 
 ## 시작 전 확인 (필수)
 
 - `react-code-conventions/reference/packages.md`의 패키지를 기본값으로 사용한다. 작업 시작 전에 목록을 확인하고 없으면 설치한다.
-- 공용 기능은 `react-code-conventions/reference/modules.md`의 모듈을 그대로 사용한다 — 같은 기능을 새로 만들지 않는다.
+- 공용 기능은 `react-code-conventions/reference/shared-modules.md`의 모듈을 그대로 사용한다 — 같은 기능을 새로 만들지 않는다.
 - 둘 다 사용자가 다른 선택을 명시하면 그 선택을 따른다.
 
 ## 신규 기능 워크플로우
@@ -24,8 +24,8 @@ description: React 프로젝트 코드 작성 시 사용. 컴포넌트, 훅, API
 
 1. **준비** — 공통 규칙 3종과 "시작 전 확인"(packages·modules)을 먼저 확인한다.
 2. **레이어 결정** — 만들 코드가 어느 레이어인지 먼저 정한다: feature(도메인 로직·UI 조합) / shared(여러 feature 공유 횡단관심사) / external(API·Storage 등 외부 I/O) / core(무의존 non-React 원시). 의존은 `features → shared → external → core` 한 방향뿐 — 역방향 import 금지. (core·shared 판단 기준은 folder-conventions, folder-structure)
-3. **위치 결정** — feature 레이어면 Feature / SubFeature / common 중 어디에, 그 안 어느 폴더(containers·components·hooks…)에 둘지 정한다.
-4. **데이터 흐름** — API 함수·타입 정의(external) → 서버 응답을 UI 모델로 변환(feature) → React Query 훅 작성.
+3. **위치 결정** — feature 레이어면 Feature / SubFeature / common / modules 중 어디에, 그 안 어느 폴더(containers·components·hooks…)에 둘지 정한다.
+4. **데이터 흐름** — API 함수·타입 정의(external) → 서버 응답을 UI 모델로 변환(feature) → `queryOptions` 작성(`queryFn`에서 변환, hook은 만들지 않음).
 5. **컴포넌트 설계** — Page Entry → Container → UI Component 단방향(역방향·순환 의존 금지)으로 분리하고, 컴포넌트 내부 코드 순서를 지킨다.
 6. **상호작용** — 이벤트 핸들러·props 네이밍, 필요한 커스텀 훅·상태 관리·useEffect.
 7. **안전장치** — 에러 처리, 중복 클릭 방지.
@@ -52,6 +52,8 @@ description: React 프로젝트 코드 작성 시 사용. 컴포넌트, 훅, API
 | 작업 | 참조 파일 |
 |------|-----------|
 | 폴더/파일 위치 결정 | `react-code-conventions/reference/folder-conventions.md`, `react-code-conventions/reference/folder-structure.md` |
+| 완결된 기능(module) 위치와 참조 | `react-code-conventions/reference/feature-modules.md` |
+| 구조 용어 확인 | `react-code-conventions/reference/glossary.md` |
 | 컴포넌트 생성, Container/Component 분리 | `react-code-conventions/reference/component-architecture.md` |
 | 컴포넌트 내부 코드 순서 | `react-code-conventions/reference/component-ordering-rules.md` |
 | 이벤트 핸들러, props 네이밍 | `react-code-conventions/reference/handler-patterns.md` |
@@ -61,13 +63,13 @@ description: React 프로젝트 코드 작성 시 사용. 컴포넌트, 훅, API
 | Context 사용 | `react-code-conventions/reference/contexts.md` |
 | 상수 정의 | `react-code-conventions/reference/constants.md` |
 | API 함수/타입 정의 | `react-code-conventions/reference/api-layer.md` |
-| React Query 훅 작성 | `react-code-conventions/reference/queries.md` |
+| React Query `queryOptions` 작성 | `react-code-conventions/reference/queries.md` |
 | 서버 응답 → UI 모델 변환 | `react-code-conventions/reference/data-modeling.md` |
 | 에러 처리 | `react-code-conventions/reference/error-handling.md` |
 | 중복 클릭 방지 | `react-code-conventions/reference/prevent-duplicated-click.md` |
 | interface/type JSDoc | `react-code-conventions/reference/jsdoc.md` |
 | 사용 패키지 확인 | `react-code-conventions/reference/packages.md` |
-| 공용 모듈(core 무의존 원시 / shared 횡단관심사) 확인 | `react-code-conventions/reference/modules.md` |
+| 공용 모듈(core 무의존 원시 / shared 횡단관심사) 확인 | `react-code-conventions/reference/shared-modules.md` |
 | localStorage/sessionStorage 사용 | `react-code-conventions/reference/storage.md` |
 | 환경변수 사용 | `react-code-conventions/reference/env.md` |
 

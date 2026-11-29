@@ -5,17 +5,17 @@
 **폴더 구조**
 ```
 external/apis/
-├── home.api.ts
+├── homeDetail.api.ts
 └── types/
-    └── home.type.ts
+    └── homeDetail.type.ts
 ```
 
 **네이밍 규칙**
 
 | 구분 | 패턴 | 예시 |
 |------|------|------|
-| API 파일 | `{도메인}.api.ts` | `homeapi.ts` |
-| 타입 파일 | `types/{도메인}.type.ts` | `types/hometype.ts` |
+| API 파일 | `{도메인}.api.ts` | `homeDetail.api.ts` |
+| 타입 파일 | `types/{도메인}.type.ts` | `types/homeDetail.type.ts` |
 | GET 함수 | `fetch{ApiName}{PathSegments}` | `fetchHomeDetailTransactions` |
 | POST 함수 | `post{ApiName}{PathSegments}` | `postHomeDetailSubmit` |
 | 응답 타입 | `{ApiName}{PathSegments}Response` | `HomeDetailTransactionsResponse` |
@@ -23,12 +23,12 @@ external/apis/
 
 **네이밍 구성**
 - `{ApiName}`: 파일명에서 추출 (camelCase → PascalCase)
-  - `homeapi.ts` → `HomeDetail`
+  - `homeDetail.api.ts` → `HomeDetail`
 - `{PathSegments}`: API 경로에서 서비스명 제외한 나머지 (PascalCase 변환)
-  - `/api-web/v3/HomeDetail/transactions` → `` + `Transactions`
+  - `/api-web/v3/HomeDetail/transactions` → `Transactions`
 
 ```tsx
-// 파일: homeapi.ts → ApiName: "HomeDetail"
+// 파일: homeDetail.api.ts → ApiName: "HomeDetail"
 // 경로: /api-web/v3/HomeDetail/transactions
 // 결과: fetchHomeDetailTransactions
 ```
@@ -45,7 +45,7 @@ fetchHomeDetailHomeDetailHome  // HomeDetail가 ApiName에 이미 포함됨
 
 **작성 규칙**
 - `axios` 직접 사용. 래핑은 옵셔널이라 raw axios 직접 호출도 무방하다.
-- (선택) core에 http client 래퍼(`createHttpClient` 등)를 두었다면 그것을 import해서 쓴다. 상세: [modules.md](./modules.md)
+- (선택) core에 http client 래퍼(`createHttpClient` 등)를 두었다면 그것을 import해서 쓴다. 상세: [shared-modules.md](./shared-modules.md)
 - 모든 타입 필드에 JSDoc 주석 필수
 
 **JSDoc 규칙**
@@ -71,18 +71,20 @@ size?: number;
 - Feature 코드, React 코드
 
 ```ts
-import type { HomeDetailResponse } from './types/home.type';
+import axios from 'axios';
+import type { HomeDetailResponse } from '@/external/apis/types/homeDetail.type';
 
-export const homeApi = {
-  fetchHomeDetail<HomeDetailResponse>(http = get) {
-    return axios.get('/api/home-detail');
+export const homeDetailApi = {
+  async fetchHomeDetail(): Promise<HomeDetailResponse> {
+    const { data } = await axios.get<HomeDetailResponse>('/api/home-detail');
+    return data;
   },
 };
 ```
 
 **타입 예시**
 ```tsx
-// external/apis/types/home.type.ts
+// external/apis/types/homeDetail.type.ts
 
 export interface HomeDetailTransactionsResponse {
   /**

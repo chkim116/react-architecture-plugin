@@ -155,7 +155,7 @@ interface RunListParams {
 
 ## 기반 훅: useQueryParser
 
-쿼리 파라미터를 추출하는 공용 훅은 `useQueryParser`를 사용한다. 상세 구현은 [modules/use-query-parser.md](./modules/use-query-parser.md)를 참조한다.
+쿼리 파라미터를 추출하는 공용 훅은 `useQueryParser`를 사용한다. 상세 구현은 [shared-modules/use-query-parser.md](./shared-modules/use-query-parser.md)를 참조한다.
 
 ```typescript
 import { useQueryParser } from '@/shared/hooks/useQueryParser';

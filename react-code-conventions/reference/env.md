@@ -4,7 +4,7 @@
 - 프레임워크 빌드 플래그(`DEV`/`PROD`/`MODE` 등)도 직접 쓰지 않고 envConfig를 거친다 (예: `isDev`). 단, 빌드 플래그는 번들러가 정적으로 치환해 안 쓰는 코드를 지워주는데 envConfig를 거치면 그 효과가 약해질 수 있다 — 그래도 일관성을 우선한다.
 - `envConfig`라는 환경변수 모음 객체를 만들어, 모든 환경변수를 한 곳에서 관리한다.
 - `envConfig`는 무의존 config이므로 `src/core/`에 위치한다. (External도 base URL 등으로 의존하므로 Core에 둔다)
-- `envConfig`의 구현·작성 규칙은 [modules/env-config.md](./modules/env-config.md)에 정의되어 있다. 이 문서는 사용 규칙만 다룬다.
+- `envConfig`의 구현·작성 규칙은 [shared-modules/env-config.md](./shared-modules/env-config.md)에 정의되어 있다. 이 문서는 사용 규칙만 다룬다.
 
 ## 사용 예시
 

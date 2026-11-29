@@ -18,7 +18,7 @@
 
 ## 구현 패턴 / 사용 예시
 
-- `createStorage`는 `core` 모듈로 두고 그 안에서 MMKV를 감싼다. 도메인을 모르는 전송 계층이라 `core`다 — 분류 기준은 [modules.md](../../react-code-conventions/reference/modules.md)의 core 래핑 경계와 같다.
+- `createStorage`는 `core` 모듈로 두고 그 안에서 MMKV를 감싼다. 도메인을 모르는 전송 계층이라 `core`다 — 분류 기준은 [shared-modules.md](../../react-code-conventions/reference/shared-modules.md)의 core 래핑 경계와 같다.
 - 저장하는 값의 타입은 제네릭으로 명시한다.
 
 ```ts
@@ -45,5 +45,5 @@ export const authStorage = createStorage<AuthTokens>('auth-tokens');
 ## 참조
 
 - [react storage.md](../../react-code-conventions/reference/storage.md)
-- [modules.md](../../react-code-conventions/reference/modules.md)
+- [shared-modules.md](../../react-code-conventions/reference/shared-modules.md)
 - [packages.md](./packages.md)

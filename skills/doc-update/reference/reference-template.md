@@ -36,12 +36,12 @@
 - **네이밍 규칙 / 주의사항 / 참조**: 해당 내용이 있을 때만 둔다. **빈 섹션 금지.**
 - 표는 `| 요소 | 패턴 | 예시 |` 형식을 기본으로 한다.
 - 링크 표기는 [LINK-CONVENTIONS.md](./LINK-CONVENTIONS.md) 규칙을 따른다.
-- **구현 코드 중복 금지(SSOT)**: 공용 모듈의 구현은 `modules/{module}.md`에만 둔다. 주제 문서는 규칙·사용 패턴·링크만.
+- **구현 코드 중복 금지(SSOT)**: 공용 모듈의 구현은 `shared-modules/{module}.md`에만 둔다. 주제 문서는 규칙·사용 패턴·링크만.
 
-## 인덱스 + 하위 변형 (`modules/`)
+## 인덱스 + 하위 변형 (`shared-modules/`)
 
-여러 항목을 묶는 문서는 **인덱스 + 하위** 2단으로 나눈다 (`modules.md` ↔ `modules/{module}.md`).
+여러 항목을 묶는 문서는 **인덱스 + 하위** 2단으로 나눈다 (`shared-modules.md` ↔ `shared-modules/{module}.md`).
 
-- **인덱스**(`modules.md`): 표로 목록 + "추가 절차" 안내. 구현 코드는 넣지 않는다.
-- **하위**(`modules/{module}.md`): 분류·역할 → 구현/사용 규칙 → `## 참조`.
-- 인덱스 → 하위는 `./modules/{module}.md`, 하위 → 상위는 `../{file}.md`로 링크한다.
+- **인덱스**(`shared-modules.md`): 표로 목록 + "추가 절차" 안내. 구현 코드는 넣지 않는다.
+- **하위**(`shared-modules/{module}.md`): 분류·역할 → 구현/사용 규칙 → `## 참조`.
+- 인덱스 → 하위는 `./shared-modules/{module}.md`, 하위 → 상위는 `../{file}.md`로 링크한다.

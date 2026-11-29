@@ -18,7 +18,7 @@ reference 문서 하나를 바꾸면 아래가 **동시에** 맞아야 한다.
 | ① | reference 파일 자체 | `*/reference/*.md` |
 | ② | SKILL 로드맵 행 | `skills/*/SKILL.md`의 `작업 → 참조 파일` 표 |
 | ③ | README 카탈로그 행 | `README.md`의 작업별 표 (확장자 없는 이름) |
-| ④ | 상호참조·인덱스 | 다른 문서의 링크, `modules.md` 같은 인덱스 표 |
+| ④ | 상호참조·인덱스 | 다른 문서의 링크, `shared-modules.md` 같은 인덱스 표 |
 
 ## 작업별 체크리스트
 
@@ -28,7 +28,7 @@ reference 문서 하나를 바꾸면 아래가 **동시에** 맞아야 한다.
 1. [reference-template.md](./reference-template.md) 골격으로 파일 생성.
 2. 관련 `skills/*/SKILL.md` 표(②)에 행 추가.
 3. `README.md`(③) 카탈로그에 이름 추가.
-4. 인덱스 문서(④, 예: `modules.md`)가 있으면 표에 등록.
+4. 인덱스 문서(④, 예: `shared-modules.md`)가 있으면 표에 등록.
 
 ### 이름 변경 / 이동
 1. 파일 이동(`git mv` 또는 `mv`).

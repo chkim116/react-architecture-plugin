@@ -18,7 +18,7 @@
 
 ## 구현 패턴 / 사용 예시
 
-- `createStorage`는 [modules/create-storage.md](./modules/create-storage.md)에 정의된 core 모듈을 사용한다. (`src/core/`에 위치)
+- `createStorage`는 [shared-modules/create-storage.md](./shared-modules/create-storage.md)에 정의된 core 모듈을 사용한다. (`src/core/`에 위치)
 - storage 파일에는 `createStorage`로 만든 `{도메인}Storage` 객체만 둔다.
 - 저장하는 값의 타입은 제네릭으로 명시한다.
 
@@ -53,5 +53,5 @@ authStorage.remove();
 
 ## 참조
 
-- [modules/create-storage.md](./modules/create-storage.md)
+- [shared-modules/create-storage.md](./shared-modules/create-storage.md)
 - [folder-conventions.md](./folder-conventions.md)
