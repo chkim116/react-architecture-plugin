@@ -51,10 +51,9 @@ README의 작업별 카탈로그 표는 사람용이므로 **확장자·경로 �
 - **고아 문서**: 모든 `*/reference/*.md`가 SKILL·다른 문서·README 중 한 곳 이상에서 참조되는가 (아무 데서도 안 불리면 실패)
 - **README 카탈로그 이름**: README 표의 문서 이름(kebab-case)이 실제 파일 stem과 일치하는가 (§3 규칙 — 링크가 아니라 검사기가 직접 대조)
 
-링크가 절대 깨지지 않도록 **3겹으로 강제**한다(어느 하나라도 깨지면 통과 불가):
+깨진 링크는 **두 시점에 자동으로 검사**한다:
 
-1. **작성 시점** — Claude Code PostToolUse hook(`.claude/settings.json`)이 `.md` 편집마다 자동 실행.
-2. **커밋 시점** — git `pre-commit` hook(`.githooks/`)이 깨진 링크가 있으면 커밋을 차단. `npm install` 시 `prepare` 스크립트가 `core.hooksPath`를 자동 설정한다(클론 직후 1회 `npm install` 또는 `git config core.hooksPath .githooks`).
-3. **푸시/PR 시점** — GitHub Actions(`.github/workflows/check-links.yml`)가 우회 불가능하게 검사. `--no-verify`로 로컬을 건너뛰어도 여기서 막힌다.
+1. **커밋 시점** — git `pre-commit` hook(`.githooks/`)이 깨진 링크가 있으면 커밋을 차단. `npm install` 시 `prepare` 스크립트가 `core.hooksPath`를 자동 설정한다(클론 직후 1회 `npm install` 또는 `git config core.hooksPath .githooks`).
+2. **PR·main push 시점** — GitHub Actions(`.github/workflows/check-links.yml`)가 검사한다. `--no-verify`로 로컬을 건너뛰어도 여기서 실패로 드러난다.
 
 > 새 문서를 추가·이동·삭제하거나 heading을 바꿀 때는 위 검사를 통과시킨 뒤 커밋한다.

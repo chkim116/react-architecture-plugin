@@ -38,4 +38,4 @@ npm run lint:links                        # exit 0 (파일·앵커 검사)
 ## 주의
 
 - `skills/*/SKILL.md` 참조는 백틱 + 플러그인 루트 기준 경로, reference끼리는 마크다운 링크 — `skills/doc-update/reference/LINK-CONVENTIONS.md` 참조.
-- 링크 검사는 `--no-verify`로 우회해도 CI(`.github/workflows/check-links.yml`)에서 막힌다. 우회하지 말 것.
+- 링크 검사는 `--no-verify`로 우회해도 CI(`.github/workflows/check-links.yml`)에서 실패한다. 우회하지 말 것.
