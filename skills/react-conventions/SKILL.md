@@ -10,7 +10,7 @@ description: React 프로젝트 코드 작성 시 사용. 컴포넌트, 훅, API
 모든 작업에 적용. 반드시 먼저 읽을 것:
 - `common-code-conventions/reference/code-style.md` — if문 중괄호, 변수명 축약 금지 등
 - `common-code-conventions/reference/abstraction.md` — 추상화 판단 원칙
-- `common-code-conventions/reference/utilities.md` — 유틸리티는 es-toolkit 우선
+- `common-code-conventions/reference/utilities.md` — 유틸리티는 es-toolkit 우선, `utils/` 파일은 값 하나만 export
 
 ## 시작 전 확인 (필수)
 

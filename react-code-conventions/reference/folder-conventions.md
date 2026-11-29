@@ -26,7 +26,7 @@
 | `models/` | 타입 정의 (`.model.ts`) | O | O | O |
 | `constants/` | 상수 | O | O | O |
 | `contexts/` | React Context | O | O | O |
-| `utils/` | 순수 함수 | O | O | O |
+| `utils/` | 순수 함수. 파일당 값 하나만 export ([utilities.md](../../common-code-conventions/reference/utilities.md#utils-파일의-export)) | O | O | O |
 | `common/` | 자식이 있는 층의 공통 코드 | O | O | O |
 | `modules/` | 완결된 기능 ([feature-modules.md](./feature-modules.md)) | O | O | - |
 | `kits/` | SDK-like 모듈 | - | - | O |

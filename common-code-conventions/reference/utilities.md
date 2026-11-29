@@ -57,3 +57,31 @@ import { groupBy } from 'es-toolkit';
 
 const grouped = groupBy(runs, (run) => run.date);
 ```
+
+## `utils/` 파일의 export
+
+직접 작성한 유틸리티는 **파일 하나가 값을 하나만 export**한다. 이 규칙은 `utils/`에만 적용한다(`queries/`, `models/`, `constants/` 등은 여러 개를 export할 수 있다).
+
+- 파일 이름은 export하는 이름과 같게 한다 (`formatPrice.ts` → `formatPrice`).
+- **같은 개념을 다루는 동작**이 여러 개면 객체 하나로 묶는다. 동작이 하나뿐이면 객체로 감싸지 않고 함수를 export한다.
+- **종류만 비슷한 것**은 파일을 나눈다. `utils.ts`, `helpers.ts`, `format.ts` 같은 묶음 파일을 만들지 않는다.
+- 파일 안에서만 쓰는 함수와 상수는 export하지 않는다.
+- 타입은 개수에 넣지 않는다.
+
+```ts
+// Bad — 종류(format)만 같은 함수를 한 파일에 모음
+// utils/format.ts
+export function formatPrice(price: number) { /* ... */ }
+export function formatDate(date: Date) { /* ... */ }
+
+// Good — 파일을 나눔
+// utils/formatPrice.ts
+export function formatPrice(price: number) { /* ... */ }
+
+// Good — 같은 개념(읽는 시간)의 동작은 객체 하나로
+// utils/readingTime.ts
+export const readingTime = {
+  calculateMinutes(body: string) { /* ... */ },
+  toLabel(minutes: number) { /* ... */ },
+};
+```
