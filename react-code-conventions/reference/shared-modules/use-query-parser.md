@@ -49,13 +49,13 @@ export const useQueryParser = <T,>(refiner: Refiner<T>): T => {
   const params = useParams(); // { [key: string]: string | undefined }
   const [searchParams] = useSearchParams();
 
-  const searchKey = searchParams.toString();
-
   const combinedQuery = useMemo<QueryObject>(() => {
     const result: QueryObject = {};
 
     for (const [key, value] of Object.entries(params)) {
-      if (value != null) result[key] = value;
+      if (value != null) {
+        result[key] = value;
+      }
     }
 
     for (const [key, value] of searchParams.entries()) {
@@ -63,7 +63,7 @@ export const useQueryParser = <T,>(refiner: Refiner<T>): T => {
     }
 
     return result;
-  }, [params, searchKey]);
+  }, [params, searchParams]);
 
   return useMemo(() => refiner(combinedQuery), [refiner, combinedQuery]);
 };
