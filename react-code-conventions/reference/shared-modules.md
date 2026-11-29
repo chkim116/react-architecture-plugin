@@ -1,6 +1,6 @@
 # Modules (공용 모듈)
 
-직접 만들어 쓰는 공용 모듈의 인덱스다. 각 모듈의 **구현 코드는 `modules/{module}.md` 단일 파일**에만 존재한다.
+직접 만들어 쓰는 공용 모듈의 인덱스다. 각 모듈의 **구현 코드는 `shared-modules/{module}.md` 단일 파일**에만 존재한다.
 
 **사용자가 별도로 지정하지 않으면 이 목록의 모듈을 그대로 사용한다 (기본값).** 같은 기능을 새로 만들지 말고 여기 정의된 모듈을 쓴다.
 
@@ -15,13 +15,13 @@
 
 | 모듈 | layer | 위치 | 문서 |
 |------|-------|------|------|
-| `useLoading` | shared | `src/shared/hooks/useLoading.ts` | [use-loading](./modules/use-loading.md) |
-| `useQueryParser` | shared | `src/shared/hooks/useQueryParser.ts` | [use-query-parser](./modules/use-query-parser.md) |
-| `createStorage` | core | `src/core/storage.ts` | [create-storage](./modules/create-storage.md) |
-| `envConfig` | core | `src/core/env-config.ts` | [env-config](./modules/env-config.md) |
+| `useLoading` | shared | `src/shared/hooks/useLoading.ts` | [use-loading](./shared-modules/use-loading.md) |
+| `useQueryParser` | shared | `src/shared/hooks/useQueryParser.ts` | [use-query-parser](./shared-modules/use-query-parser.md) |
+| `createStorage` | core | `src/core/storage.ts` | [create-storage](./shared-modules/create-storage.md) |
+| `envConfig` | core | `src/core/env-config.ts` | [env-config](./shared-modules/env-config.md) |
 
 > 새 모듈을 추가할 때: folder-conventions의 분류 기준으로 layer(core/shared)를 정하고,
-> `modules/{module}.md`를 새로 만든 뒤 이 표에 한 줄 추가한다. 주제 문서에는 구현을 넣지 않는다.
+> `shared-modules/{module}.md`를 새로 만든 뒤 이 표에 한 줄 추가한다. 주제 문서에는 구현을 넣지 않는다.
 
 ## core 래핑 경계 (옵셔널)
 
@@ -41,4 +41,4 @@
 > **주입**한다(토큰 getter 콜백 주입). core가 external을 import 하면 의존 방향이 역전된다.
 
 > `createHttpClient`/`createSupabaseClient`는 옵셔널 래퍼라 기본 구현체를 제공하지 않는다. 도입한다면
-> 위 경계에 맞춰 core에 두고, `modules/`에 단일 파일로 추가한다.
+> 위 경계에 맞춰 core에 두고, `shared-modules/`에 단일 파일로 추가한다.

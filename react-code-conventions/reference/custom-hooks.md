@@ -21,8 +21,8 @@
 
 예:
 
-- `useLoading()` — 비동기 로딩 상태 + 중복 실행 방지. ([modules/use-loading.md](./modules/use-loading.md))
-- `useQueryParser()` — URL 쿼리 파라미터 파싱 + 구독. ([modules/use-query-parser.md](./modules/use-query-parser.md))
+- `useLoading()` — 비동기 로딩 상태 + 중복 실행 방지. ([shared-modules/use-loading.md](./shared-modules/use-loading.md))
+- `useQueryParser()` — URL 쿼리 파라미터 파싱 + 구독. ([shared-modules/use-query-parser.md](./shared-modules/use-query-parser.md))
 - `useReloadOnVersionChange(loadedVersion)` — 탭이 다시 보일 때 배포 버전이 바뀌었으면 새로고침(부수효과 전용). 로직은 단순하지만 visibility 구독 + `useRef` 중복 가드가 필요해 훅으로 존재한다.
 
 ```tsx

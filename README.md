@@ -29,6 +29,8 @@ React, React Native, Next.js, React Router 프로젝트 개발 시 적용할 코
 | 작업 | 참조 문서 |
 |------|---------|
 | 폴더/파일 위치 결정 | folder-conventions, folder-structure |
+| 완결된 기능(module) | feature-modules |
+| 구조 용어 | glossary |
 | 컴포넌트 생성 | component-architecture |
 | Custom Hook 작성 | custom-hooks |
 | API 연동 | api-layer, queries |
@@ -62,7 +64,7 @@ RSC/RCC 분리, 데이터 페칭 등 Next.js 특화 컨벤션을 제공합니다
 |------|---------|
 | RSC/RCC 선택 | rsc-and-rcc-data-fetching |
 | 패키지 확인 | packages |
-| 공용 모듈 | modules |
+| 공용 모듈 | shared-modules |
 
 ### React Native 프로젝트
 

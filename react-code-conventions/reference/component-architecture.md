@@ -38,6 +38,7 @@ Page와 Container는 모두 오케스트레이션 역할을 수행한다.
 **작성 규칙**
 - Container → Component 단방향 의존성
 - 동일 Feature 내 다른 Container import 가능
+- 자기 층과 위층의 module import 가능 ([feature-modules.md](./feature-modules.md))
 - props를 통해 데이터/핸들러를 Component에 전달
 
 **금지 의존성**
@@ -47,11 +48,12 @@ Page와 Container는 모두 오케스트레이션 역할을 수행한다.
 ```tsx
 // HeaderContainer.tsx
 'use client';
-import { useHomeQuery } from '../queries/useHomeQuery';
-import { Header } from '../components/Header';
+import { useSuspenseQuery } from '@tanstack/react-query';
+import { Header } from '@/features/Home/components/Header';
+import { homeQueryOptions } from '@/features/Home/queries/home.queries';
 
 export function HeaderContainer() {
-  const { data } = useHomeQuery();
+  const { data } = useSuspenseQuery(homeQueryOptions);
 
   const handleOpenCustomerService = () => {
     navigate('/customer-service');
@@ -156,12 +158,6 @@ containers/
 components/
   Share.tsx           # UI만 (props 기반 렌더링)
 ```
-
-### UI 분리 시 피해야 할 패턴
-| 패턴 | 문제 | 대안 |
-|------|------|------|
-| `children: ReactNode`
-
 
 ## Component Props 설계 원칙
 

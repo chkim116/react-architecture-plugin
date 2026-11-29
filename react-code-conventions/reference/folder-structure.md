@@ -37,7 +37,7 @@
 | **External** | Core | Shared, Feature |
 | **Core** | (없음) | External, Shared, Feature |
 
-## 4. Architectural Invariants
+## 3. Architectural Invariants
 > 이 규칙들은 코드베이스 전반에서 **반드시 지켜져야 하는 불변식**입니다.
 
 ### 주요 개념 정리
@@ -45,12 +45,13 @@
 - **사이드 이펙트**: 외부 시스템과의 상호작용 실행 (예: 서버 통신, 로깅, 네비게이션)
 - **UI 로직**: 화면 표현을 위한 상태 관리 (예: input value, modal open/close)
 
-### 4.1 의존성 규칙
+### 3.1 의존성 규칙
 
 1. **Feature는 서로 독립적이다**
    - `src/features/GuideTab/`은 `src/features/Viral/`을 import 불가
    - 공통 로직이 필요하면 `src/shared/`로 올림
    - subFeature 공통 로직이 필요하면 `src/features/{FeatureName}/common/`로 올림.
+   - 혼자 완결되는 기능은 `modules/`에 둔다. 위는 전부 허용, 같은 층과 아래는 전부 금지 → [feature-modules.md](./feature-modules.md)
 2. **External은 순수 I/O 레이어다**
    - `external/apis/`는 HTTP 호출만 담당
    - React 코드, 비즈니스 로직 포함 금지
@@ -75,9 +76,9 @@
 
    - "external이 가져다 쓰니까 core" 규칙은 **공용 설비일 때만** 맞다. 부르는 쪽이 정할 값을 core로 올리면 얼핏 맞아 보여도 틀린 선택이다.
    - 예: external API가 "오늘 날짜"로 조회한다면 — 오늘 날짜는 부르는 쪽이 정할 값이다. API가 날짜를 인자로 받게 하고 부르는 쪽이 넘긴다(날짜 만드는 함수는 shared에 그대로). 신규 유저 코인 같은 고정 숫자도 마찬가지로 인자로 넘긴다.
-   - core와 external 사이에서도 같다: [modules.md](./modules.md) §core 래핑 경계의 "주입(넘겨주기)" 주의 참조.
+   - core와 external 사이에서도 같다: [shared-modules.md](./shared-modules.md) §core 래핑 경계의 "주입(넘겨주기)" 주의 참조.
 
-### 4.2 컴포넌트 규칙
+### 3.2 컴포넌트 규칙
 
 1. **의존성 규칙**
    - UI Component <- Container Component <- Page Entry Component 순으로 의존성이 있어야 함.
@@ -97,17 +98,17 @@
      - Container가 요구하는 형식으로 값을 정제해서 전달해야 할 때 (예: input의 number → 포맷된 금액 문자열)
    - Container Component import 불가
 
-### 4.3 데이터 규칙
+### 3.3 데이터 규칙
 
 1. **API 타입 ≠ 도메인 모델**
    - API 응답 타입과 UI에서 사용하는 모델을 분리
    - API 응답 → UI 모델 변환은 각 Feature에서 처리함.
    - API 응답 타입으로 UI를 구성하기 위해 어떠한 전처리도 필요하지 않다면 반드시 도메인 모델로 변환해서 사용할 필요는 없음.
 2. **데이터 페칭은 ReactQuery를 이용함**
-    - GET 요청은 React Query를 이용함.
-    - useMutation은 사용하지 않음. 대신 Container, Hook에서 external에 있는 API를 직접 호출하여 사용.
+    - GET 요청은 **항상** React Query를 이용함. 서버에서만 쓰는 GET도 `queryOptions`를 거침.
+    - useMutation은 사용하지 않음. 대신 Container, Hook에서 external에 있는 API를 직접 호출하고 `try-catch`를 반드시 사용.
 
-### 4.4 Hook 규칙
+### 3.4 Hook 규칙
 
 1. **Custom Hook을 남용하지 않음**
     - 비즈니스 로직, 사이드 이펙트 → Container
@@ -115,9 +116,9 @@
     - Custom Hook 추출은 컴포넌트 리팩토링이 우선
 2. **Custom Hook 추출 기준**
     - Container/Component가 너무 많은 책임을 질 때 추출 고려
-    - 추상화 품질 기준은 **섹션 4.5** 참조
+    - 추상화 품질 기준은 **섹션 3.5** 참조
 
-### 4.5 추상화 규칙
+### 3.5 추상화 규칙
 
 > **핵심**: 내부를 알아야 유지보수가 가능하다면, 그건 올바른 추상화가 아니다.
 
@@ -129,7 +130,7 @@
 | 숨겼더니 오히려 복잡해졌는가? | Yes | ❌ 풀어놓는 게 낫다 |
 
 #### 적용 대상
-- Custom Hook → 상세: `references/custom-hooks.md`
+- Custom Hook → 상세: [custom-hooks.md](./custom-hooks.md)
 - 유틸리티 함수
 - 래퍼 컴포넌트
 

@@ -20,7 +20,7 @@ description: 이 레포(react-architecture-plugin)의 컨벤션 문서(`*/refere
 
 ### 2. `skills/doc-update/reference/AUTHORING.md` 체크리스트 적용
 해당 유형의 체크리스트를 따른다. 핵심은 **4표면 동시 동기화**:
-① reference 파일 ② `skills/*/SKILL.md` 로드맵 행 ③ `README.md` 카탈로그 ④ 상호참조·인덱스(`modules.md` 등).
+① reference 파일 ② `skills/*/SKILL.md` 로드맵 행 ③ `README.md` 카탈로그 ④ 상호참조·인덱스(`shared-modules.md` 등).
 
 ### 3. 새 문서는 `skills/doc-update/reference/reference-template.md` 골격 사용
 제목+요약 / 원칙 / 구현·예시 / 네이밍 규칙 / 주의사항 / 참조 순서. 구현 코드 중복 금지(SSOT).

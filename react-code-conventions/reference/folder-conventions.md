@@ -27,7 +27,8 @@
 | `constants/` | 상수 | O | O | O |
 | `contexts/` | React Context | O | O | O |
 | `utils/` | 순수 함수 | O | O | O |
-| `common/` | SubFeature 공통 코드 | O | - | - |
+| `common/` | 자식이 있는 층의 공통 코드 | O | O | O |
+| `modules/` | 완결된 기능 ([feature-modules.md](./feature-modules.md)) | O | O | - |
 | `kits/` | SDK-like 모듈 | - | - | O |
 
 ## External 폴더 구조
@@ -40,7 +41,7 @@
 
 ## Core 모듈 철학
 
-> Core는 고정된 폴더·네이밍 규칙이 있는 레이어가 아니다. **"무엇이 core인가"를 판단하는 철학**으로 관리한다. 대표 모듈 목록과 래핑 경계는 [modules.md](./modules.md) 참조.
+> Core는 고정된 폴더·네이밍 규칙이 있는 레이어가 아니다. **"무엇이 core인가"를 판단하는 철학**으로 관리한다. 대표 모듈 목록과 래핑 경계는 [shared-modules.md](./shared-modules.md) 참조.
 
 - **무의존**: 상위 레이어(features·shared·external)를 import 하지 않는다. (npm 라이브러리·다른 core 모듈은 무방) 자기 완결적이다.
 - **프레임워크 무관(non-React)**: React/Next/router에 기대지 않는 순수 TS. External 포함 어디서든 쓸 수 있다.
@@ -67,15 +68,15 @@
 - **이동 시 `Shared` prefix도 뗀다** (`SharedFeedBannerAd` → `HomeFeedBannerAd`). 이름=위치 일치.
 - **승격 전 소비처를 `grep`으로 센다.** 성격만 보고 올리면 오분류.
 
-> **tie-breaker**: [modules.md](./modules.md)의 표준 모듈(`useLoading` 등)은 단일 소비여도 지정 위치 고정. **표준 모듈 규칙 > 2+ 소비 규칙.**
+> **tie-breaker**: [shared-modules.md](./shared-modules.md)의 표준 모듈(`useLoading` 등)은 단일 소비여도 지정 위치 고정. **표준 모듈 규칙 > 2+ 소비 규칙.**
 
 ## Common
 
-`common/` 폴더에는 동일 Feature 내 SubFeature들이 공유하는 코드를 정의합니다.
+`common/` 폴더에는 자식 SubFeature들이 공유하는 코드를 정의합니다. shared에서는 `shared/common/modules/`만 둡니다.
 
 **역할**
 - SubFeature 간 공유 컴포넌트, 훅, 모델, 상수 등 관리
-- Feature 레벨에서만 존재 (SubFeature 내부에는 common/ 없음)
+- **자식 SubFeature가 있는 층에만 존재** (자식이 없는 Feature·SubFeature에는 두지 않고 평평하게 편다)
 
 **폴더 구조**
 
@@ -88,10 +89,10 @@ src/features/GuideTab/
 │   ├── models/
 │   ├── queries/
 │   ├── constants/
-│   └── utils/
+│   ├── utils/
+│   └── modules/               # 완결된 기능
 ├── Index/                     # SubFeature
-├── Activation/                # SubFeature
-└── index.tsx
+└── Activation/                # SubFeature
 ```
 
 **네이밍 규칙**
@@ -108,6 +109,7 @@ src/features/GuideTab/
 - 2개 이상의 SubFeature에서 사용될 때만 common/으로 이동
 - 단일 SubFeature에서만 사용되면 해당 SubFeature 내부에 위치
 - common/ 내부 폴더 구조는 일반 Feature 폴더 구조와 동일
+- 혼자 완결되는 기능은 `common/modules/`에 둔다
 
 **금지 의존성**
 - 금지: 특정 SubFeature 코드 import (역방향 의존성)
@@ -174,5 +176,5 @@ src/features/Home/
 ├── contexts/
 ├── hooks/
 ├── utils/
-└── common/
+└── modules/               # 자식이 없으므로 바로 아래
 ```

@@ -27,11 +27,11 @@
 |------|------|------|
 | 같은 폴더 | `[표시텍스트](./파일.md)` | `[queries.md](./queries.md)` |
 | 다른 컨벤션 폴더 | `[표시텍스트](../../<folder>/reference/파일.md)` | `[abstraction.md](../../common-code-conventions/reference/abstraction.md)` |
-| 특정 섹션 | `[표시텍스트](./파일.md#heading)` | `[use-query-parser.md](./modules/use-query-parser.md#react-router에서-사용하는-경우)` |
+| 특정 섹션 | `[표시텍스트](./파일.md#heading)` | `[use-query-parser.md](./shared-modules/use-query-parser.md#react-router에서-사용하는-경우)` |
 
 > 크로스 폴더 주의: reference 문서는 `<folder>/reference/` 안에 있으므로, 다른 컨벤션 폴더로 가려면 **두 단계**(`../../`) 올라가야 한다. (`../`는 reference 폴더까지만 벗어난다.)
 
-> 하위 폴더 중첩(예: `reference/modules/`): 상위가 인덱스 문서로 하위를 `./modules/파일.md`로 링크하고, 하위에서 상위 reference 문서로 돌아갈 땐 `../파일.md`를 쓴다. (`modules.md` ↔ `modules/use-loading.md` 구조)
+> 하위 폴더 중첩(예: `reference/shared-modules/`): 상위가 인덱스 문서로 하위를 `./shared-modules/파일.md`로 링크하고, 하위에서 상위 reference 문서로 돌아갈 땐 `../파일.md`를 쓴다. (`shared-modules.md` ↔ `shared-modules/use-loading.md` 구조)
 
 ## 3. README.md → 문서
 

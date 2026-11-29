@@ -32,7 +32,7 @@
 
  1. **한쪽이 서버 모델(응답 *또는* request 타입)인 변환 = model** (`to{Model}`, 계산 포함해도 변환).
     - 서버→도메인 `toAttendanceStreakModel`, 도메인→서버 `toPostSpinParams`(→ `external/apis/types/` request 타입 import 허용).
-    - **판정 함수도 변환**: 서버 응답→boolean/number(`canX`/`getRemainingX`)도 model — 가능하면 모델 필드로 흡수해 `select`로 올린다.
+    - **판정 함수도 변환**: 서버 응답→boolean/number(`canX`/`getRemainingX`)도 model — 가능하면 모델 필드로 흡수한다. 변환은 `queryFn`에서 부른다.
  2. **무→도메인 생성기·비결정적(`Math.random`) = utils.** 입력이 이미 도메인이거나 `new Date()` 시각 의존 뷰 구성도 utils. (예: `spinSlot()`)
  3. **타입(`{X}Model`/`{X}Type`)은 항상 models** — 함수가 utils로 가도 타입은 남는다.
 

@@ -13,21 +13,16 @@
 ## GET 에러 처리
 
 ```tsx
-// Page
-const { data, isLoading, isError } = useRunListQuery();
+// Container
+<ErrorBoundary fallback={<RunListError />}>
+  <Suspense fallback={<RunListSkeleton />}>
+    <RunListContainer />
+  </Suspense>
+</ErrorBoundary>
 
-return <RunList runs={data} isLoading={isLoading} isError={isError} />;
-
-// Component
-function RunList({ runs, isLoading, isError }: RunListProps) {
-  if (isLoading) {
-    return <Spinner />;
-  }
-  if (isError) {
-    return <p>불러오기 실패</p>;
-  }
-  return <ul>{runs?.map(run => <RunItem key={run.id} run={run} />)}</ul>;
-}
+// RunListContainer — 성공한 상태만 다룬다
+const { data: runs } = useSuspenseQuery(runListQueryOptions);
+return <RunList runs={runs} />;
 ```
 
 ## POST/PUT/PATCH/DELETE 에러 처리
@@ -35,13 +30,13 @@ function RunList({ runs, isLoading, isError }: RunListProps) {
 ```ts
 // ❌ 에러를 무시하지 않음
 async function handleSpin() {
-  await spinMutation.mutateAsync();
+  await spinApi.postSpin();
 }
 
 // ✅ 에러 처리 명시
 async function handleSpin() {
   try {
-    await spinMutation.mutateAsync();
+    await spinApi.postSpin();
   } catch {
     // 사용자에게 에러 표시 (toast, confirm, alert 중 적절한 방식 선택)
   }
@@ -66,7 +61,7 @@ async function handleSpin() {
 // toast — 가벼운 알림, 흐름을 막지 않음
 async function handleLike() {
   try {
-    await likeMutation.mutateAsync();
+    await likeApi.postLike();
   } catch {
     showToast('좋아요 처리에 실패했습니다.');
   }
@@ -75,7 +70,7 @@ async function handleLike() {
 // confirm — 사용자의 선택이 필요
 async function handleSubmit() {
   try {
-    await submitMutation.mutateAsync();
+    await formApi.postForm();
   } catch {
     const shouldRetry = await showConfirm('제출에 실패했습니다. 다시 시도할까요?');
     if (shouldRetry) {
@@ -87,7 +82,7 @@ async function handleSubmit() {
 // alert — 차단성 안내, 사용자 확인 필요
 async function handlePayment() {
   try {
-    await paymentMutation.mutateAsync();
+    await paymentApi.postPayment();
   } catch {
     showAlert('결제에 실패했습니다. 잠시 후 다시 시도해주세요.');
   }

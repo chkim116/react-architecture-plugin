@@ -12,3 +12,8 @@
 - [react-router](https://www.npmjs.com/package/react-router): React Router를 위한 라이브러리
 - [@suspensive/react](https://www.npmjs.com/package/@suspensive/react): Suspense를 사용하기 위한 라이브러리
 - [@suspensive/react-query](https://www.npmjs.com/package/@suspensive/react-query): React Query를 Suspense로 사용하기 위한 라이브러리
+- [@tanstack/react-query](https://www.npmjs.com/package/@tanstack/react-query): 서버 상태 관리를 위한 라이브러리
+
+## 주의사항
+
+- pnpm에서 `@suspensive/react-query`가 React Query v4용으로 연결되면 빌드가 실패한다 (`Export Hydrate doesn't exist`). v5를 쓰면 [@suspensive/react-query-5](https://www.npmjs.com/package/@suspensive/react-query-5)를 설치하고 import도 그 이름으로 쓴다.
