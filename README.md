@@ -99,6 +99,10 @@ Expo Router 네비게이션, StyleSheet 스타일링, 코어 컴포넌트, 플�
 
 ```
 react-architecture-plugin/
+├── .githooks/
+│   └── pre-commit               # 커밋 시 링크 검증
+├── .github/workflows/
+│   └── check-links.yml          # PR·main push 시 링크 검증
 ├── .claude-plugin/
 │   ├── plugin.json              # 플러그인 설정
 │   └── marketplace.json         # 마켓플레이스 카탈로그
