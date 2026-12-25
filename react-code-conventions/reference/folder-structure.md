@@ -62,7 +62,7 @@
    - 공통 로직이 필요하면 `src/shared/`로, 완결된 기능이면 `src/modules/`로 올림
    - subFeature 공통 로직이 필요하면 `src/features/{FeatureName}/common/`로 올림.
    - 혼자 완결되는 기능은 module로 둔다. 위는 전부 허용, 같은 층과 아래는 전부 금지 → [feature-modules.md](./feature-modules.md)
-   - `common/`은 어떤 module도 가져오지 않는다 (`src/modules/` 포함)
+   - module은 어느 층의 `common/`도 가져오지 않는다. `common/`은 module을 가져올 수 있다
    - module 밖에서는 `{Module}/index.ts`로만 가져온다. 안의 파일을 직접 가져올 수 없다
 2. **External은 순수 I/O 레이어다**
    - `external/apis/`는 HTTP 호출만 담당

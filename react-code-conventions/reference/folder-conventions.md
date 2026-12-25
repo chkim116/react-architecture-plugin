@@ -115,7 +115,7 @@ src/features/GuideTab/
 
 **금지 의존성**
 - 금지: 특정 SubFeature 코드 import (역방향 의존성)
-- 금지: module import. 자기 층, 위층, `src/modules/` 모두 해당한다 ([feature-modules.md](./feature-modules.md#참조-규칙))
+- `common/`은 module을 가져올 수 있다. module은 어느 층의 `common/`도 가져오지 않는다 ([feature-modules.md](./feature-modules.md#참조-규칙))
 
 ## SubFeature가 있는 Feature 구조
 
