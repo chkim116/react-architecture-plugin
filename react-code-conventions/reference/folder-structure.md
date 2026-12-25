@@ -6,6 +6,11 @@
 - 모든 Feature는 `src/features/{FeatureName}/`에 위치
 - 디렉터리명 = Feature명 (PascalCase)
 
+### 1.2 Module 찾기
+- feature 2개 이상이 쓰는 완결 기능은 `src/modules/{Module}/`에 위치
+- 한 feature 안의 완결 기능은 그 Feature 또는 SubFeature의 `modules/`에 위치
+- 모든 module의 진입점은 `{Module}/index.ts` 하나 → [feature-modules.md](./feature-modules.md)
+
 ## 2. Layers & Boundaries
 
 ```
@@ -14,9 +19,13 @@
 │  src/features/{Feature}/                                         │
 │  역할: 도메인별 비즈니스 로직, UI 조합                        │
 ├─────────────────────────────────────────────────────────────┤
+│                     Modules Layer                           │
+│  src/modules/{Module}/                                      │
+│  역할: feature 2개 이상이 쓰는 완결 기능                    │
+├─────────────────────────────────────────────────────────────┤
 │                     Shared Layer                            │
 │  src/shared/                                                │
-│  역할: 여러 feature가 공유하는 횡단관심사 (도메인 인지)      │
+│  역할: feature·module이 함께 쓰는 횡단관심사 (도메인 인지)  │
 ├─────────────────────────────────────────────────────────────┤
 │                    External Layer                           │
 │  src/external/                                              │
@@ -32,10 +41,11 @@
 
 | 레이어 | 의존 가능 | 의존 불가 |
 |--------|----------|----------|
-| **Feature** | Shared, External, Core | 다른 Feature |
-| **Shared** | External, Core | Feature |
-| **External** | Core | Shared, Feature |
-| **Core** | (없음) | External, Shared, Feature |
+| **Feature** | Modules, Shared, External, Core | 다른 Feature |
+| **Modules** | Shared, External, Core | Feature, 다른 Module |
+| **Shared** | External, Core | Modules, Feature |
+| **External** | Core | Shared, Modules, Feature |
+| **Core** | (없음) | External, Shared, Modules, Feature |
 
 ## 3. Architectural Invariants
 > 이 규칙들은 코드베이스 전반에서 **반드시 지켜져야 하는 불변식**입니다.
@@ -49,21 +59,24 @@
 
 1. **Feature는 서로 독립적이다**
    - `src/features/GuideTab/`은 `src/features/Viral/`을 import 불가
-   - 공통 로직이 필요하면 `src/shared/`로 올림
+   - 공통 로직이 필요하면 `src/shared/`로, 완결된 기능이면 `src/modules/`로 올림
    - subFeature 공통 로직이 필요하면 `src/features/{FeatureName}/common/`로 올림.
-   - 혼자 완결되는 기능은 `modules/`에 둔다. 위는 전부 허용, 같은 층과 아래는 전부 금지 → [feature-modules.md](./feature-modules.md)
+   - 혼자 완결되는 기능은 module로 둔다. 위는 전부 허용, 같은 층과 아래는 전부 금지 → [feature-modules.md](./feature-modules.md)
+   - module은 어느 층의 `common/`도 가져오지 않는다. `common/`은 module을 가져올 수 있다
+   - module 밖에서는 `{Module}/index.ts`로만 가져온다. 안의 파일을 직접 가져올 수 없다
 2. **External은 순수 I/O 레이어다**
    - `external/apis/`는 HTTP 호출만 담당
    - React 코드, 비즈니스 로직 포함 금지
-   - 필요한 데이터 변환은 Feature에서 수행
+   - 필요한 데이터 변환은 Feature·module에서 수행
 3. **Core는 무의존 원시 레이어다**
-   - `src/core/`는 상위 레이어(features·shared·external)를 import 하지 않는다 (내부 의존 0). npm 라이브러리·다른 core 모듈은 무방
+   - `src/core/`는 상위 레이어(features·modules·shared·external)를 import 하지 않는다 (내부 의존 0). npm 라이브러리·다른 core 모듈은 무방
    - non-React 순수 모듈/config만 위치 (`envConfig`, `createStorage` 팩토리 등)
    - External도 Core를 의존하므로 (예: API base URL), External보다 아래에 둔다
 4. **역방향 의존성 금지**
-   - 의존성 방향: `features → shared → external → core`
-   - `shared/` → `features/` import 금지
-   - `external/` → `features/` import 금지
+   - 의존성 방향: `features → modules → shared → external → core`
+   - `modules/`(`src/modules/`) → `features/` import 금지, module끼리 import 금지
+   - `shared/` → `features/`, `src/modules/` import 금지
+   - `external/` → `features/`, `src/modules/` import 금지
    - `external/` → `shared/` import 금지, `external/` → `core/` import 허용 (인프라 원시 모듈: createStorage, envConfig 등)
    - `core/`는 어떤 레이어도 import 하지 않음 (무의존)
 5. **역방향 의존이 생기면 "누가 정하는 값인지" 본다**
@@ -89,7 +102,7 @@
 3. **Container Component**
    - 데이터 페칭, 사이드이펙트, 비즈니스 로직을 처리하는 컴포넌트
    - UI Component로 단방향 데이터 흐름을 가짐.
-   - 동일 Feature에 있는 Container Component를 import 할 수 있음.
+   - 동일 Feature에 있는 Container Component를 import 할 수 있음. module의 Container는 `{Module}/index.ts`로만 가져옴.
 4. **UI Component**
    - 데이터 페칭, 사이드이펙트, 비즈니스 로직을 UI Component에서 다뤄선 안됨.
    - props만으로 동작하는 순수 UI
@@ -102,7 +115,7 @@
 
 1. **API 타입 ≠ 도메인 모델**
    - API 응답 타입과 UI에서 사용하는 모델을 분리
-   - API 응답 → UI 모델 변환은 각 Feature에서 처리함.
+   - API 응답 → UI 모델 변환은 각 Feature·module에서 처리함.
    - API 응답 타입으로 UI를 구성하기 위해 어떠한 전처리도 필요하지 않다면 반드시 도메인 모델로 변환해서 사용할 필요는 없음.
 2. **데이터 페칭은 ReactQuery를 이용함**
     - GET 요청은 **항상** React Query를 이용함. 서버에서만 쓰는 GET도 `queryOptions`를 거침.
