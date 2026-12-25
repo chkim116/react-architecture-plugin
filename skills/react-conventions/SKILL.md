@@ -24,7 +24,7 @@ description: React 프로젝트 코드 작성 시 사용. 컴포넌트, 훅, API
 
 1. **준비** — 공통 규칙 3종과 "시작 전 확인"(packages·modules)을 먼저 확인한다.
 2. **레이어 결정** — 만들 코드가 어느 레이어인지 먼저 정한다: feature(도메인 로직·UI 조합) / modules(여러 feature가 쓰는 완결 기능) / shared(feature·module 공유 횡단관심사) / external(API·Storage 등 외부 I/O) / core(무의존 non-React 원시). 의존은 `features → modules → shared → external → core` 한 방향뿐 — 역방향 import 금지. (core·shared 판단 기준은 folder-conventions, folder-structure)
-3. **위치 결정** — feature 레이어면 Feature / SubFeature 중 어느 층인지, 그 층의 `common/`·`modules/`·역할 폴더(containers·components·hooks…) 중 어디에 둘지 정한다. module은 `{Module}/index.ts`로만 가져온다.
+3. **위치 결정** — feature 레이어면 Feature / SubFeature 중 어느 층인지, 그 층의 `common/`·`modules/`·역할 폴더(containers·components·hooks…) 중 어디에 둘지 정한다. module은 `{Module}/index.ts`로만 가져오고, `common/`에서는 가져오지 않는다.
 4. **데이터 흐름** — API 함수·타입 정의(external) → 서버 응답을 UI 모델로 변환(feature·module) → `queryOptions` 작성(`queryFn`에서 변환, hook은 만들지 않음).
 5. **컴포넌트 설계** — Page Entry → Container → UI Component 단방향(역방향·순환 의존 금지)으로 분리하고, 컴포넌트 내부 코드 순서를 지킨다.
 6. **상호작용** — 이벤트 핸들러·props 네이밍, 필요한 커스텀 훅·상태 관리·useEffect.

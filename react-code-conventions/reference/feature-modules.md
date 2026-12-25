@@ -10,6 +10,7 @@
 - **Feature 2개 이상이 쓰면 `src/modules/`** 에 둔다.
 - Feature 안에서는 **자식 SubFeature가 있든 없든 그 층 바로 아래 `modules/`** 에 둔다. `common/`에는 module을 두지 않는다.
 - 참조는 **위는 전부 허용, 같은 층과 아래는 전부 금지**다.
+- 예외로 **`common/`은 어떤 module도 가져오지 않는다.** 자기 층, 위층, `src/modules/` 모두 해당한다.
 - 자기를 담은 층의 폴더(`containers/`, `components/`, `common/` 등)는 가져오지 않는다. 필요한 값과 동작은 props로 받는다.
 - module 안에 module이나 SubFeature를 두지 않는다. 중첩하면 A의 안쪽 module이 위층의 B를 가져와 A → B가 되므로 같은 층 금지를 우회한다.
 
@@ -71,13 +72,14 @@ export { ShareContainer } from '@/modules/Share/containers/ShareContainer';
 
 | 가져오는 쪽 | 가능 | 금지 |
 |---|---|---|
-| Feature·SubFeature의 폴더 (`index.tsx`, `containers/` 등) | 자기 층과 위층의 module | 아래층, 다른 Feature·SubFeature의 module |
-| `common/`의 조각 (`common/components/` 등) | 자기 층과 위층의 module | 아래층의 module |
+| Feature·SubFeature의 폴더 (`index.tsx`, `containers/` 등, `common/` 제외) | 자기 층과 위층의 module | 아래층, 다른 Feature·SubFeature의 module |
+| `common/`의 모든 폴더 (`common/containers/`, `common/components/` 등) | 위층의 조각, shared의 폴더, external, core | 모든 module |
 | Feature 안의 module | 위층의 module과 조각, shared의 폴더, external, core | 같은 층과 아래층의 module, 자기 층의 폴더(`common/` 포함) |
 | `src/modules/`의 module | shared, external, core | 다른 `src/modules/`의 module, features |
 | shared, external, core | - | 모든 module |
 
 - module을 가져올 때는 항상 `index.ts`를 거친다.
+- `common/`의 조각에 module의 화면이 필요하면, 쓰는 쪽(Feature·SubFeature의 `containers/` 등)이 module을 가져와 `children`이나 props로 넘긴다.
 
 ```tsx
 // features/Post/Write/modules/LinkPicker/containers/PostWriteLinkPickerContainer.tsx
