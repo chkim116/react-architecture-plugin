@@ -68,7 +68,7 @@ size?: number;
 ```
 
 **금지 의존성**
-- Feature 코드, React 코드
+- Feature·module 코드, React 코드
 
 ```ts
 import axios from 'axios';

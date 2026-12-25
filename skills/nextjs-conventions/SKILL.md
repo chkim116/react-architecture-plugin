@@ -22,8 +22,8 @@ description: Next.js 프로젝트 코드 작성 시 사용. RSC/RCC 분리, 데�
 기능 하나를 만들 때 아래 순서로 진행한다. react-conventions 워크플로우와 같은 골격에 **Next.js 단계(4)와 데이터·컴포넌트의 RSC/RCC 규칙**이 더해진 형태다. 각 단계의 상세는 이 스킬과 react-conventions의 "작업 유형별 참조 문서" 표에서 해당 문서를 연다.
 
 1. **준비** — 공통 규칙과 "시작 전 확인"(packages·modules)을 먼저 확인한다.
-2. **레이어 결정** — feature / shared / external / core 중 어디인지 정한다. 의존은 `features → shared → external → core` 한 방향뿐 — 역방향 import 금지.
-3. **위치 결정** — feature 레이어면 Feature / SubFeature / common / modules + 폴더를 정한다.
+2. **레이어 결정** — feature / modules / shared / external / core 중 어디인지 정한다. 의존은 `features → modules → shared → external → core` 한 방향뿐 — 역방향 import 금지.
+3. **위치 결정** — feature 레이어면 Feature / SubFeature / common / modules + 폴더를 정한다. module은 `{Module}/index.ts`로만 가져온다.
 4. **RSC/RCC 결정** — 클라이언트 로직(hooks·이벤트 핸들러)이 없으면 RSC(App Router 기본값), 있으면 RCC(`'use client'` 선언). 이 선택이 아래 데이터 페칭·Suspense 방식을 좌우한다.
 5. **데이터 흐름** — external(API·스토리지)에서 가져와 UI 모델로 변환한다. GET만 React Query(`useSuspenseQuery`: RSC prefetch 가능 / `useQuery`: 앱브릿지·스토리지), POST·PUT·DELETE는 직접 호출. RSC에서도 GET은 `ensureQueryData`로 가져오고, RSC에서만 쓰면 `QueriesHydration`은 생략할 수 있다. **어느 경우든 서버 응답은 데이터 모델링을 거친다.**
 6. **컴포넌트 설계** — Page Entry → Container → UI Component 단방향(역·순환 의존 금지)으로 분리. `QueriesHydration`을 쓰면 `<Suspense>`로 감싸고, 미리 가져오지 않은 RCC는 `<Suspense clientOnly>`를 쓴다.

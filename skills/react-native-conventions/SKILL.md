@@ -24,9 +24,9 @@ React Native는 React 위에 올라간다. 컴포넌트 설계·훅·React Query
 기능 하나를 만들 때 아래 순서로 진행한다. react-conventions 워크플로우와 같은 골격에 **RN 단계(코어 컴포넌트·스타일·플랫폼)**가 더해진 형태다. 각 단계의 상세는 이 스킬과 react-conventions의 "작업 유형별 참조 문서" 표에서 해당 문서를 연다. 해당 없는 단계는 건너뛰되, 단계에 해당하면 그 문서 확인을 빠뜨리지 않는다.
 
 1. **준비** — 공통 규칙과 "시작 전 확인"(packages·modules)을 먼저 확인한다.
-2. **레이어 결정** — feature / shared / external / core 중 어디인지 정한다. 의존은 `features → shared → external → core` 한 방향뿐 — 역방향 import 금지.
-3. **위치 결정** — feature 레이어면 Feature / SubFeature / common + 폴더를 정한다.
-4. **데이터 흐름** — API 함수·타입 정의(external) → 서버 응답을 UI 모델로 변환(feature) → `queryOptions` 작성. (react-conventions와 동일)
+2. **레이어 결정** — feature / modules / shared / external / core 중 어디인지 정한다. 의존은 `features → modules → shared → external → core` 한 방향뿐 — 역방향 import 금지.
+3. **위치 결정** — feature 레이어면 Feature / SubFeature / common / modules + 폴더를 정한다. module은 `{Module}/index.ts`로만 가져온다.
+4. **데이터 흐름** — API 함수·타입 정의(external) → 서버 응답을 UI 모델로 변환(feature·module) → `queryOptions` 작성. (react-conventions와 동일)
 5. **화면·네비게이션** — Expo Router `app/` 경로·레이아웃(`_layout.tsx`)을 정하고 화면 진입점을 만든다.
 6. **컴포넌트 설계** — Screen(Page) Entry → Container → UI Component 단방향(역·순환 의존 금지)으로 분리한다. 화면은 RN 코어 컴포넌트(View·Text·Pressable)로 그리고 웹 HTML 태그는 쓰지 않는다.
 7. **스타일** — `StyleSheet.create`로 스타일을 분리하고, 플랫폼 분기·안전영역(SafeArea)·키보드를 챙긴다.

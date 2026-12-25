@@ -209,7 +209,7 @@ export async function PostDetailPage({ params }: PageProps<'/posts/[postId]'>) {
 ## 주의사항
 
 - Provider와 훅은 Page(Feature)/SubFeature **안에서만 사용**한다.
-- `modules/`의 module은 자기를 담은 층의 파라미터 훅을 가져오지 않고 props로 받는다. ([feature-modules.md](./feature-modules.md))
+- module(`src/modules/` 포함)은 Page(Feature)/SubFeature의 파라미터 훅을 가져오지 않고 props로 받는다. ([feature-modules.md](./feature-modules.md))
 - `params.model.ts`에 `'use client'`를 넣지 않는다. 서버에서 변환 함수를 부를 수 없게 된다.
 - 동적 경로와 쿼리의 이름이 같으면 쿼리 값을 쓴다. 이름이 겹치지 않게 정한다.
 - 훅이 반환한 객체를 `useEffect` 등의 의존성에 넣지 않고, 꺼낸 값을 넣는다. React Router에서는 같은 URL로 이동해도 새 객체가 된다.

@@ -5,7 +5,8 @@
 | 디렉토리 | 설명 |
 |----------|------|
 | `src/features/` | Feature 구현 (PascalCase) |
-| `src/shared/` | 여러 feature가 공유하는 횡단관심사 (도메인 인지 가능) |
+| `src/modules/` | feature 2개 이상이 쓰는 완결 기능 (PascalCase, [feature-modules.md](./feature-modules.md)) |
+| `src/shared/` | feature·module이 함께 쓰는 횡단관심사 (도메인 인지 가능) |
 | `src/external/` | 외부 연동 (API, Storage 등) |
 | `src/core/` | 무의존·non-React 원시 모듈/config (env, storage factory 등) |
 
@@ -14,22 +15,23 @@
 - 프로젝트 안의 모듈을 가져올 때는 **항상 `@/` 절대경로**를 쓴다 (`@`는 `src/`를 가리킨다).
 - 상대경로(`./`, `../`)나 중복 별칭(`src/` 같은 추가 별칭)은 쓰지 않는다 — 별칭은 `@` 하나만 둔다.
 
-## Feature / SubFeature / Shared 폴더 구조
+## Feature / SubFeature / Module / Shared 폴더 구조
 
-| 폴더 | 설명 | Feature | SubFeature | Shared |
-|------|------|:-------:|:----------:|:------:|
-| `index.tsx` | 진입점 | O | O | - |
-| `containers/` | 비즈니스 로직 | O | O | O |
-| `components/` | 순수 UI | O | O | O |
-| `hooks/` | 커스텀 훅 | O | O | O |
-| `queries/` | React Query | O | O | O |
-| `models/` | 타입 정의 (`.model.ts`) | O | O | O |
-| `constants/` | 상수 | O | O | O |
-| `contexts/` | React Context | O | O | O |
-| `utils/` | 순수 함수. 파일당 값 하나만 export ([utilities.md](../../common-code-conventions/reference/utilities.md#utils-파일의-export)) | O | O | O |
-| `common/` | 자식이 있는 층의 공통 코드 | O | O | O |
-| `modules/` | 완결된 기능 ([feature-modules.md](./feature-modules.md)) | O | O | - |
-| `kits/` | SDK-like 모듈 | - | - | O |
+| 폴더 | 설명 | Feature | SubFeature | Module | Shared |
+|------|------|:-------:|:----------:|:------:|:------:|
+| `index.tsx` | 페이지 진입점 | O | O | - | - |
+| `index.ts` | module 진입점 (공개할 것만 내보냄) | - | - | O | - |
+| `containers/` | 비즈니스 로직 | O | O | O | O |
+| `components/` | 순수 UI | O | O | O | O |
+| `hooks/` | 커스텀 훅 | O | O | O | O |
+| `queries/` | React Query | O | O | O | O |
+| `models/` | 타입 정의 (`.model.ts`) | O | O | O | O |
+| `constants/` | 상수 | O | O | O | O |
+| `contexts/` | React Context | O | O | O | O |
+| `utils/` | 순수 함수. 파일당 값 하나만 export ([utilities.md](../../common-code-conventions/reference/utilities.md#utils-파일의-export)) | O | O | O | O |
+| `common/` | 자식이 있는 층의 공통 코드 | O | O | - | - |
+| `modules/` | 완결된 기능 ([feature-modules.md](./feature-modules.md)) | O | O | - | - |
+| `kits/` | SDK-like 모듈 | - | - | - | O |
 
 ## External 폴더 구조
 
@@ -43,7 +45,7 @@
 
 > Core는 고정된 폴더·네이밍 규칙이 있는 레이어가 아니다. **"무엇이 core인가"를 판단하는 철학**으로 관리한다. 대표 모듈 목록과 래핑 경계는 [shared-modules.md](./shared-modules.md) 참조.
 
-- **무의존**: 상위 레이어(features·shared·external)를 import 하지 않는다. (npm 라이브러리·다른 core 모듈은 무방) 자기 완결적이다.
+- **무의존**: 상위 레이어(features·modules·shared·external)를 import 하지 않는다. (npm 라이브러리·다른 core 모듈은 무방) 자기 완결적이다.
 - **프레임워크 무관(non-React)**: React/Next/router에 기대지 않는 순수 TS. External 포함 어디서든 쓸 수 있다.
 - **도메인 무지**: 특정 Feature·비즈니스를 모른다. 환경·저장소·네트워크 같은 기반만 다룬다.
 - 대표 예: `env-config.ts`, `storage.ts` (`createStorage`)
@@ -60,11 +62,11 @@
 - 자동 생성 타입(supabase `database.types` 등)은 그 타입을 쓰는 클라이언트와 **같은 폴더**에 둔다.
 - 설정·단일 유틸(`env-config.ts` 등)은 폴더 없이 `core/` 바로 아래 둬도 된다.
 
-## Shared 승격 기준 — "2개 이상 feature 소비할 때만"
+## Shared 승격 기준 — "2개 이상이 소비할 때만"
 
-`shared/`는 **여러 feature가 공유하는** 것. 정당성은 성격이 아니라 **실제 소비 feature가 2개 이상인가**로 정한다.
+`shared/`는 **여러 곳이 공유하는** 것. 정당성은 성격이 아니라 **실제로 소비하는 feature·module(`src/modules/`)이 2개 이상인가**로 정한다. 혼자 완결되는 기능은 `shared/`가 아니라 `src/modules/`에 둔다.
 
-- **단일 feature만 소비하면 그 feature로 내린다** (util·component여도 — 추정 재사용 금지, [abstraction.md](../../common-code-conventions/reference/abstraction.md)).
+- **단일 feature(또는 module)만 소비하면 그 안으로 내린다** (util·component여도 — 추정 재사용 금지, [abstraction.md](../../common-code-conventions/reference/abstraction.md)).
 - **이동 시 `Shared` prefix도 뗀다** (`SharedFeedBannerAd` → `HomeFeedBannerAd`). 이름=위치 일치.
 - **승격 전 소비처를 `grep`으로 센다.** 성격만 보고 올리면 오분류.
 
@@ -72,7 +74,7 @@
 
 ## Common
 
-`common/` 폴더에는 자식 SubFeature들이 공유하는 코드를 정의합니다. shared에서는 `shared/common/modules/`만 둡니다.
+`common/` 폴더에는 자식 SubFeature들이 공유하는 코드를 정의합니다. `shared/`에는 두지 않습니다.
 
 **역할**
 - SubFeature 간 공유 컴포넌트, 훅, 모델, 상수 등 관리
@@ -155,6 +157,8 @@ src/features/Home/Detail/
 ## Page Entry
 
 Feature/SubFeature 폴더 루트에는 **오직 `index.tsx`만** 존재해야 합니다.
+
+module 폴더는 Page Entry가 아니라서 루트에 `index.tsx` 대신 `index.ts` 하나를 둡니다. ([feature-modules.md](./feature-modules.md#진입점))
 
 **역할**
 - 진입점 컴포넌트 정의 및 라우팅 엔트리 포인트

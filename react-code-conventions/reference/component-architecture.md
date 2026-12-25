@@ -38,12 +38,13 @@ Page와 Container는 모두 오케스트레이션 역할을 수행한다.
 **작성 규칙**
 - Container → Component 단방향 의존성
 - 동일 Feature 내 다른 Container import 가능
-- 자기 층과 위층의 module import 가능 ([feature-modules.md](./feature-modules.md))
+- 자기 층과 위층의 module을 `{Module}/index.ts`로 import 가능 ([feature-modules.md](./feature-modules.md))
 - props를 통해 데이터/핸들러를 Component에 전달
 
 **금지 의존성**
 
 - 다른 Feature의 Container
+- module 안의 파일 직접 import
 
 ```tsx
 // HeaderContainer.tsx

@@ -12,7 +12,7 @@ Context는 **남용하지 않습니다.** 아래 조건을 모두 만족할 때�
 | 조건 | 설명 |
 |------|------|
 | Prop Drilling 3단계 이상 | 여러 레벨을 거쳐 전달해야 하는 경우 |
-| 특정 Feature 범위 내 공유 | Feature 내부에서만 사용 |
+| 특정 Feature·module 범위 내 공유 | 그 Feature나 module 내부에서만 사용 |
 | 로깅, 설정 등 횡단 관심사 | 여러 컴포넌트가 동일한 값 참조 |
 
 > **예외**: 파라미터 Context는 전달 단계 수와 상관없이 사용하고, 직접 만들지 않고 `createParamsContext`로 만든다. Hook 이름은 `use{Feature}{SubFeature}Params`다. ([use-feature-params.md](./use-feature-params.md))
