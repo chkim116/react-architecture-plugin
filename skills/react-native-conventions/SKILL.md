@@ -25,7 +25,7 @@ React Native는 React 위에 올라간다. 컴포넌트 설계·훅·React Query
 
 1. **준비** — 공통 규칙과 "시작 전 확인"(packages·modules)을 먼저 확인한다.
 2. **레이어 결정** — feature / modules / shared / external / core 중 어디인지 정한다. 의존은 `features → modules → shared → external → core` 한 방향뿐 — 역방향 import 금지.
-3. **위치 결정** — feature 레이어면 Feature / SubFeature / common / modules + 폴더를 정한다. module은 `{Module}/index.ts`로만 가져온다.
+3. **위치 결정** — feature 레이어면 Feature / SubFeature 중 어느 층인지, 그 층의 `common/`·`modules/`·역할 폴더 중 어디인지 정한다. module은 `{Module}/index.ts`로만 가져온다.
 4. **데이터 흐름** — API 함수·타입 정의(external) → 서버 응답을 UI 모델로 변환(feature·module) → `queryOptions` 작성. (react-conventions와 동일)
 5. **화면·네비게이션** — Expo Router `app/` 경로·레이아웃(`_layout.tsx`)을 정하고 화면 진입점을 만든다.
 6. **컴포넌트 설계** — Screen(Page) Entry → Container → UI Component 단방향(역·순환 의존 금지)으로 분리한다. 화면은 RN 코어 컴포넌트(View·Text·Pressable)로 그리고 웹 HTML 태그는 쓰지 않는다.

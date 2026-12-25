@@ -8,7 +8,7 @@
 
 ### 1.2 Module 찾기
 - feature 2개 이상이 쓰는 완결 기능은 `src/modules/{Module}/`에 위치
-- 한 feature 안의 완결 기능은 그 feature의 `modules/` 또는 `common/modules/`에 위치
+- 한 feature 안의 완결 기능은 그 Feature 또는 SubFeature의 `modules/`에 위치
 - 모든 module의 진입점은 `{Module}/index.ts` 하나 → [feature-modules.md](./feature-modules.md)
 
 ## 2. Layers & Boundaries

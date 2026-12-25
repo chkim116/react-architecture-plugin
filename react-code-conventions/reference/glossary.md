@@ -24,7 +24,7 @@
 | SubFeature | `{Feature}/{SubFeature}/` | feature를 나눈 화면 단위 |
 | Index | `{Feature}/Index/` | SubFeature가 있는 feature의 메인 화면 |
 | module | `src/modules/{Module}/`, `modules/{Module}/` | 혼자서 완결되는 기능 하나. 지우면 그 기능 전체가 사라진다 |
-| common | `common/` | 자식이 있는 층에서 함께 쓰는 것 |
+| common | `common/` | 자식이 있는 층에서 함께 쓰는 조각 |
 | 조각 | `common/`과 shared의 역할 폴더 | 혼자서는 완결되지 않는 컴포넌트, hook 등 |
 | 층 (module의) | | module이 놓인 깊이. `src/modules/` > Feature > SubFeature 순으로 위다 |
 

@@ -29,7 +29,7 @@
 | `constants/` | 상수 | O | O | O | O |
 | `contexts/` | React Context | O | O | O | O |
 | `utils/` | 순수 함수. 파일당 값 하나만 export ([utilities.md](../../common-code-conventions/reference/utilities.md#utils-파일의-export)) | O | O | O | O |
-| `common/` | 자식이 있는 층의 공통 코드 | O | O | - | - |
+| `common/` | 자식이 있는 층의 공통 코드 (`modules/`는 두지 않음) | O | O | - | - |
 | `modules/` | 완결된 기능 ([feature-modules.md](./feature-modules.md)) | O | O | - | - |
 | `kits/` | SDK-like 모듈 | - | - | - | O |
 
@@ -91,8 +91,8 @@ src/features/GuideTab/
 │   ├── models/
 │   ├── queries/
 │   ├── constants/
-│   ├── utils/
-│   └── modules/               # 완결된 기능
+│   └── utils/
+├── modules/                   # SubFeature들이 함께 쓰는 완결 기능
 ├── Index/                     # SubFeature
 └── Activation/                # SubFeature
 ```
@@ -110,8 +110,8 @@ src/features/GuideTab/
 **작성 규칙**
 - 2개 이상의 SubFeature에서 사용될 때만 common/으로 이동
 - 단일 SubFeature에서만 사용되면 해당 SubFeature 내부에 위치
-- common/ 내부 폴더 구조는 일반 Feature 폴더 구조와 동일
-- 혼자 완결되는 기능은 `common/modules/`에 둔다
+- common/ 내부 폴더 구조는 `modules/`를 빼면 일반 Feature 폴더 구조와 동일
+- 혼자 완결되는 기능은 `common/`이 아니라 같은 층의 `modules/`에 둔다 ([feature-modules.md](./feature-modules.md))
 
 **금지 의존성**
 - 금지: 특정 SubFeature 코드 import (역방향 의존성)
@@ -133,9 +133,10 @@ src/features/Home/Detail/
 ├── Main/                # 다른 SubFeature
 │   ├── Index/
 │   └── Disclaimer/
-└── common/                    # SubFeature 간 공유 코드
-    ├── components/
-    └── hooks/
+├── common/                    # SubFeature 간 공유 코드
+│   ├── components/
+│   └── hooks/
+└── modules/                   # SubFeature들이 함께 쓰는 완결 기능
 ```
 
 **잘못된 구조 (금지)**
@@ -151,7 +152,7 @@ src/features/Home/Detail/
 
 **규칙**
 - SubFeature가 1개라도 있으면, 메인 페이지는 `Index/` SubFeature로 분리
-- Feature 루트에는 SubFeature 폴더와 `common/`만 존재
+- Feature 루트에는 SubFeature 폴더, `common/`, `modules/`만 존재
 - Feature 루트에 `index.tsx` 직접 배치 금지 (SubFeature 내부에만 허용)
 
 ## Page Entry
@@ -180,5 +181,5 @@ src/features/Home/
 ├── contexts/
 ├── hooks/
 ├── utils/
-└── modules/               # 자식이 없으므로 바로 아래
+└── modules/               # 완결된 기능
 ```

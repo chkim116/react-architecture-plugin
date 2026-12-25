@@ -8,18 +8,18 @@
 - module 안의 폴더 구조는 Feature와 같다 (`containers/`, `components/`, `queries/` 등). 루트 파일만 `index.tsx`가 아니라 `index.ts`다.
 - **module의 진입점은 `{Module}/index.ts` 하나다.** 밖에서는 이 파일로만 가져온다.
 - **Feature 2개 이상이 쓰면 `src/modules/`** 에 둔다.
-- Feature 안에서는 **자식 SubFeature가 있으면 `common/modules/`, 없으면 바로 아래 `modules/`** 에 둔다.
+- Feature 안에서는 **자식 SubFeature가 있든 없든 그 층 바로 아래 `modules/`** 에 둔다. `common/`에는 module을 두지 않는다.
 - 참조는 **위는 전부 허용, 같은 층과 아래는 전부 금지**다.
 - 자기를 담은 층의 폴더(`containers/`, `components/`, `common/` 등)는 가져오지 않는다. 필요한 값과 동작은 props로 받는다.
 - module 안에 module이나 SubFeature를 두지 않는다. 중첩하면 A의 안쪽 module이 위층의 B를 가져와 A → B가 되므로 같은 층 금지를 우회한다.
 
 ## 위치
 
-| 층 (위가 상위) | 자식 있음 | 자식 없음 |
-|---|---|---|
-| modules 레이어 | `src/modules/` | - |
-| Feature | `features/{Feature}/common/modules/` | `features/{Feature}/modules/` |
-| SubFeature | `{SubFeature}/common/modules/` | `{SubFeature}/modules/` |
+| 층 (위가 상위) | 위치 |
+|---|---|
+| modules 레이어 | `src/modules/` |
+| Feature | `features/{Feature}/modules/` |
+| SubFeature | `{SubFeature}/modules/` |
 
 ```
 src/
@@ -33,7 +33,8 @@ src/
     │   ├── containers/
     │   └── modules/Banner/
     └── Post/                          # 자식 있음
-        ├── common/modules/Comment/    # Detail과 Write가 함께 쓰는 기능
+        ├── common/                    # Detail과 Write가 함께 쓰는 조각
+        ├── modules/Comment/           # Detail과 Write가 함께 쓰는 기능
         ├── Detail/
         └── Write/                     # 자식 없음
             ├── index.tsx
@@ -59,7 +60,7 @@ export { ShareContainer } from '@/modules/Share/containers/ShareContainer';
 |---|---|---|
 | Feature·SubFeature의 폴더 (`index.tsx`, `containers/` 등) | 자기 층과 위층의 module | 아래층, 다른 Feature·SubFeature의 module |
 | `common/`의 조각 (`common/components/` 등) | 자기 층과 위층의 module | 아래층의 module |
-| Feature 안의 module | 위층의 module과 조각, shared의 폴더, external, core | 같은 층과 아래층의 module, 자기 층의 폴더 |
+| Feature 안의 module | 위층의 module과 조각, shared의 폴더, external, core | 같은 층과 아래층의 module, 자기 층의 폴더(`common/` 포함) |
 | `src/modules/`의 module | shared, external, core | 다른 `src/modules/`의 module, features |
 | shared, external, core | - | 모든 module |
 
@@ -68,7 +69,7 @@ export { ShareContainer } from '@/modules/Share/containers/ShareContainer';
 ```tsx
 // features/Post/Write/modules/LinkPicker/containers/PostWriteLinkPickerContainer.tsx
 import { PostCommonBadge } from '@/features/Post/common/components/PostCommonBadge'; // ✅ 위층
-import { Comment } from '@/features/Post/common/modules/Comment';                     // ✅ 위층 module
+import { Comment } from '@/features/Post/modules/Comment';                            // ✅ 위층 module
 import { ShareContainer } from '@/modules/Share';                                    // ✅ modules 레이어
 import { ShareButton } from '@/modules/Share/components/ShareButton';                // ❌ module 안의 파일
 import { Preview } from '@/features/Post/Write/modules/Preview';                      // ❌ 같은 층 module
@@ -80,7 +81,7 @@ import { PostWriteHeader } from '@/features/Post/Write/components/PostWriteHeade
 | 질문 | 자리 |
 |---|---|
 | 혼자 완결되고 한 곳에서만 쓴다 | 쓰는 곳의 `modules/` |
-| 혼자 완결되고 여러 SubFeature가 쓴다 | `{Feature}/common/modules/` |
+| 혼자 완결되고 여러 SubFeature가 쓴다 | `{Feature}/modules/` |
 | 혼자 완결되고 Feature 2개 이상이 쓴다 | `src/modules/` |
 | 완결되지 않은 조각이고 여러 SubFeature가 쓴다 | `{Feature}/common/`의 역할 폴더 |
 | 완결되지 않은 조각이고 Feature·`src/modules/` 2곳 이상이 쓴다 | `shared/`의 역할 폴더 |
@@ -92,6 +93,8 @@ import { PostWriteHeader } from '@/features/Post/Write/components/PostWriteHeade
 | 폴더 | PascalCase 기능 이름 | `LinkPicker/` |
 | 컴포넌트 (Feature 안) | `{Feature}{SubFeature}{Module}{역할}` | `PostWriteLinkPickerContainer` |
 | 컴포넌트 (`src/modules/`) | `{Module}{역할}` | `ShareContainer` |
+
+> Feature 바로 아래 module은 SubFeature 자리를 생략한다. 자식이 있어도 `Common`을 넣지 않는다 — `PostCommentContainer`.
 
 ## 참조
 
