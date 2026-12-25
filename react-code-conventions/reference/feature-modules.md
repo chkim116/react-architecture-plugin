@@ -42,6 +42,19 @@ src/
             └── modules/LinkPicker/
 ```
 
+## 승격 기준
+
+module은 **쓰는 곳에서 가장 가까운 자리**에 두고, 함께 쓰는 곳이 생기면 위로 올린다.
+
+| 누가 쓰나 | 자리 |
+|---|---|
+| 한 SubFeature만 쓴다 | `{SubFeature}/modules/` |
+| 한 Feature의 여러 SubFeature가 쓴다 | `features/{Feature}/modules/` |
+| Feature 2개 이상이 쓴다 | `src/modules/` |
+
+- `src/modules/`는 Feature들의 공용 자리다.
+- 다른 SubFeature의 module은 직접 가져오지 않는다. 함께 쓰려면 `features/{Feature}/modules/`로 올린다.
+
 ## 진입점
 
 - `index.ts`는 **밖에 공개할 것만** 이름을 적어 내보낸다. `export *`는 쓰지 않는다.
@@ -80,9 +93,7 @@ import { PostWriteHeader } from '@/features/Post/Write/components/PostWriteHeade
 
 | 질문 | 자리 |
 |---|---|
-| 혼자 완결되고 한 곳에서만 쓴다 | 쓰는 곳의 `modules/` |
-| 혼자 완결되고 여러 SubFeature가 쓴다 | `{Feature}/modules/` |
-| 혼자 완결되고 Feature 2개 이상이 쓴다 | `src/modules/` |
+| 혼자 완결되는 기능이다 | [승격 기준](#승격-기준)에 따라 `modules/` |
 | 완결되지 않은 조각이고 여러 SubFeature가 쓴다 | `{Feature}/common/`의 역할 폴더 |
 | 완결되지 않은 조각이고 Feature·`src/modules/` 2곳 이상이 쓴다 | `shared/`의 역할 폴더 |
 
